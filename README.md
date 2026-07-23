@@ -23,8 +23,8 @@ model configurations, aggregate results, licensing information, and citation
 metadata.
 
 This GitHub repository focuses on the MIT-licensed implementation and
-reproduction workflow. For the paper-facing result tables, figures, and
-session dashboard, start from the
+reproduction workflow. For the interactive result tables, figures, and session
+dashboard, start from the
 [GitHub Pages results portal](https://maureille.github.io/agentic-pcap/).
 
 The benchmark compares two traffic conditions:
@@ -47,14 +47,14 @@ failure modes, and token consumption can be examined.
 
 The
 [GitHub Pages results portal](https://maureille.github.io/agentic-pcap/)
-is the single web entry point for the interactive version of the paper
-results and the full 4,752-session dashboard. It presents the result tables,
-all seven paper figures, model comparisons, and links to the detailed session
-explorer without requiring a download.
+is the single web entry point for the interactive benchmark results and the
+full 4,752-session dashboard. It presents the result tables, all seven study
+figures, model comparisons, and links to the detailed session explorer without
+requiring a download.
 
-The accompanying research paper by Matthieu Aureille and Jan Fesl is currently
-being prepared for publication and will be available soon. A link will be
-added here as soon as the public version is released.
+An accompanying manuscript by Matthieu Aureille and Jan Fesl has been submitted
+for peer review. It is not currently public; a link will be added when a public
+version becomes available.
 
 ## Repository contents
 
@@ -62,7 +62,7 @@ added here as soon as the public version is released.
 |---|---|
 | `config/` | Capture labels, study settings, and the generic local orchestration template |
 | `docker/` | Kali rolling image with the packet-analysis and agent tools |
-| `docs/` | GitHub Pages landing page, interactive paper results, figures, and session dashboard |
+| `docs/` | GitHub Pages landing page, interactive results, figures, and session dashboard |
 | `prompts/` | The six prompt variants used in the study |
 | `scripts/*.py` | Stable command-line entry points |
 | `scripts/agentic_pcap/` | Benchmark, session, reporting, and orchestration implementation |
@@ -110,7 +110,7 @@ servers need to be started and stopped around benchmark batches. Capture labels
 are defined in `config/benchmark_runs.csv`; the exact prompt text is generated
 by `prompts/prompt_variants.py`. The committed `docs/index.html` is the
 short project landing page. `docs/results/` contains the interactive
-paper-results companion, while `docs/dashboard/` contains the self-contained
+results site, while `docs/dashboard/` contains the self-contained
 dashboard generated from the complete released sessions.
 
 ## Setup and execution
