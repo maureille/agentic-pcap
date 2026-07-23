@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "vllm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "vLLM",
+      "options": {
+        "baseURL": "http://127.0.0.1:8016/v1",
+        "apiKey": "EMPTY"
+      },
+      "models": {
+        "qwen3.5-9b-bf16": {
+          "name": "Qwen 3.5 9B BF16"
+        },
+        "gemma-4-12b-it-bf16": {
+          "name": "Gemma 4 12B BF16"
+        },
+        "qwen3.6-27b-bf16": {
+          "name": "Qwen 3.6 27B BF16"
+        },
+        "gemma-4-31b-it-bf16": {
+          "name": "Gemma 4 31B BF16"
+        },
+        "qwen3.6-35b-a3b-bf16": {
+          "name": "Qwen 3.6 35B A3B BF16"
+        },
+        "gpt-oss-120b-bf16": {
+          "name": "gpt-oss-120b MXFP4"
+        }
+      }
+    }
+  }
+}

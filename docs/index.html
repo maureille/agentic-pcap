@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Results, dataset, code, and research artifacts for Agentic LLMs for Network Attack Detection.">
+  <link rel="canonical" href="https://maureille.github.io/agentic-pcap/">
+  <link rel="stylesheet" href="assets/site.css">
+  <title>Agentic LLMs for Network Attack Detection</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">Agentic PCAP Benchmark</a>
+      <nav class="site-nav" aria-label="Project links">
+        <a href="./" aria-current="page">Home</a>
+        <a href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Dataset ↗</a>
+        <a href="https://github.com/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Code ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="landing-hero">
+      <p class="eyebrow">Research release · 2026</p>
+      <h1>Agentic LLMs for Network Attack Detection</h1>
+      <p class="lede">Can a tool-using LLM agent independently investigate a raw network capture and identify an attack?</p>
+      <p class="intro">
+        This benchmark evaluates an LLM acting as an autonomous packet analyst,
+        rather than a classifier over precomputed features. Given only a PCAP
+        path and natural-language descriptions of 11 possible attacks, the agent
+        chooses and executes its own queries, adapts to successive observations,
+        and returns one capture-level decision.
+      </p>
+
+      <div class="primary-actions">
+        <a class="action-card" href="results/" target="_blank" rel="noopener noreferrer">
+          <strong>Explore the paper results</strong>
+          <span>Interactive comparisons, result tables, and the seven figures from the study.</span>
+          <span class="arrow">Open results ↗</span>
+        </a>
+        <a class="action-card" href="dashboard/" target="_blank" rel="noopener noreferrer">
+          <strong>Open the investigation dashboard</strong>
+          <span>Filter all 4,752 sessions by model, prompt, traffic condition, attack, cost, and outcome.</span>
+          <span class="arrow">Open dashboard ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="landing-section section-grid" aria-labelledby="study-title">
+      <h2 id="study-title">What was tested</h2>
+      <div class="brief-list">
+        <div class="brief-item">
+          <strong>Autonomy</strong>
+          <p>
+            The agent receives no packet summary, extracted flow features, or
+            analyst assistance. Its tool calls and complete investigation
+            trajectory are retained for inspection.
+          </p>
+        </div>
+        <div class="brief-item">
+          <strong>Traffic conditions</strong>
+          <p>
+            Low-background captures contain only the scenario traffic and the
+            testbed's normal idle activity.
+            Generated-high-background captures add substantially more benign
+            traffic, making attack evidence harder to isolate.
+          </p>
+        </div>
+        <div class="brief-item">
+          <strong>Matched benchmark</strong>
+          <p>
+            44 thirty-minute captures, six prompt variants, and 18
+            model/reasoning configurations produce 4,752 complete
+            investigations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section section-grid" aria-labelledby="resources-title">
+      <h2 id="resources-title">Project resources</h2>
+      <div class="resource-list">
+        <a class="resource-link" href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">
+          <span>
+            <strong>Hugging Face dataset</strong>
+            <span>Canonical research release: PCAPs, sessions, metadata, configurations, and citation.</span>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="resource-link" href="https://github.com/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">
+          <span>
+            <strong>GitHub repository</strong>
+            <span>Benchmark code, orchestration, scoring, tests, and reproduction guide.</span>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="landing-section section-grid" aria-labelledby="authors-title">
+      <h2 id="authors-title">Authors</h2>
+      <div class="author-list">
+        <article class="author">
+          <h3>
+            Matthieu Aureille
+            <a class="author-links" href="https://orcid.org/0009-0004-2819-9194" target="_blank" rel="noopener noreferrer">ORCID</a>
+          </h3>
+          <p>
+            Department of Computer Systems, Faculty of Information Technology,
+            Czech Technical University in Prague; and Télécom Saint-Étienne,
+            Jean Monnet University.
+          </p>
+        </article>
+        <article class="author">
+          <h3>
+            Jan Fesl
+            <a class="author-links" href="https://orcid.org/0000-0001-7192-4460" target="_blank" rel="noopener noreferrer">ORCID</a>
+          </h3>
+          <p>
+            Department of Computer Systems, Faculty of Information Technology,
+            Czech Technical University in Prague.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="landing-section section-grid" aria-labelledby="licenses-title">
+      <h2 id="licenses-title">Licenses</h2>
+      <div class="license-list">
+        <div class="license-item">
+          <strong>CC BY 4.0</strong>
+          <p>PCAPs, dataset metadata, prompts, recorded sessions, decisions, result data, and figures.</p>
+        </div>
+        <div class="license-item">
+          <strong>MIT</strong>
+          <p>Benchmark software and the HTML, CSS, and JavaScript used to present this site and dashboard.</p>
+        </div>
+        <div class="license-item">
+          <strong>Apache 2.0</strong>
+          <p>The two mirrored third-party Gemma 4 chat templates retain their upstream license.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Paper in preparation; public link forthcoming.</span>
+      <span>© 2026 Matthieu Aureille and Jan Fesl</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "categories": [
+    {
+      "id": "low_background",
+      "label": "Low background traffic",
+      "runs": ["1234-1244", 1256, "1268-1277"]
+    },
+    {
+      "id": "generated_high_background",
+      "label": "Generated high background traffic",
+      "runs": ["1245-1255", "1257-1267"]
+    }
+  ]
+}

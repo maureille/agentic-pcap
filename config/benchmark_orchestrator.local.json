@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "runner": {
+    "pythonBinary": "python3",
+    "script": "scripts/run_benchmark.py",
+    "runs": "all",
+    "promptVariants": "all",
+    "opencodeBinary": "opencode",
+    "maxModelCalls": 0,
+    "maxContinuations": 5
+  },
+  "providers": {
+    "vllm": {
+      "enabled": true,
+      "ssh": {
+        "hostEnv": "BENCHMARK_VLLM_SSH_HOST",
+        "userEnv": "BENCHMARK_VLLM_SSH_USER",
+        "portEnv": "BENCHMARK_VLLM_SSH_PORT",
+        "passwordEnv": "BENCHMARK_VLLM_SSH_PASSWORD",
+        "defaultPort": 22,
+        "strictHostKeyChecking": "accept-new"
+      },
+      "server": {
+        "remoteWorkingDirectory": "REPLACE_ABSOLUTE_HOST_REPOSITORY_PATH",
+        "startupPattern": "Application startup complete.",
+        "startupTimeoutSeconds": 7200,
+        "shutdownGraceSeconds": 120,
+        "defaultMaxWorkers": 1,
+        "workerOversubscriptionFactor": 1,
+        "maxConcurrentBatches": 1
+      },
+      "models": [
+        {
+          "modelId": "qwen3.5-9b-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": 1,
+          "commandTemplate": "source .venv-vllm/bin/activate\n\nexport CUDA_VISIBLE_DEVICES=REPLACE_GPU_IDS\n\nvllm serve Qwen/Qwen3.5-9B \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name qwen3.5-9b-bf16 \\\n--tensor-parallel-size REPLACE_GPU_COUNT \\\n--trust-remote-code \\\n--dtype auto \\\n--gpu-memory-utilization REPLACE_GPU_MEMORY_FRACTION \\\n--max-model-len REPLACE_CONTEXT_LENGTH \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--max-num-batched-tokens REPLACE_BATCHED_TOKENS \\\n--max-num-seqs REPLACE_CONCURRENT_SEQUENCES \\\n--reasoning-parser qwen3 \\\n--enable-auto-tool-choice \\\n--tool-call-parser qwen3_coder \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "gemma-4-12b-it-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": 1,
+          "commandTemplate": "source .venv-vllm/bin/activate\n\nexport CUDA_VISIBLE_DEVICES=REPLACE_GPU_IDS\n\nvllm serve google/gemma-4-12B-it \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name gemma-4-12b-it-bf16 \\\n--tensor-parallel-size REPLACE_GPU_COUNT \\\n--trust-remote-code \\\n--dtype auto \\\n--gpu-memory-utilization REPLACE_GPU_MEMORY_FRACTION \\\n--max-model-len REPLACE_CONTEXT_LENGTH \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--max-num-batched-tokens REPLACE_BATCHED_TOKENS \\\n--max-num-seqs REPLACE_CONCURRENT_SEQUENCES \\\n--enable-auto-tool-choice \\\n--tool-call-parser gemma4 \\\n--reasoning-parser gemma4 \\\n--chat-template vllm_parsers/custom_pub_chat_template_gemma4.jinja \\\n--limit-mm-per-prompt '{\"image\": 0, \"audio\": 0}' \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "qwen3.6-27b-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": 1,
+          "commandTemplate": "source .venv-vllm/bin/activate\n\nexport CUDA_VISIBLE_DEVICES=REPLACE_GPU_IDS\n\nvllm serve Qwen/Qwen3.6-27B \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name qwen3.6-27b-bf16 \\\n--tensor-parallel-size REPLACE_GPU_COUNT \\\n--trust-remote-code \\\n--dtype auto \\\n--gpu-memory-utilization REPLACE_GPU_MEMORY_FRACTION \\\n--max-model-len REPLACE_CONTEXT_LENGTH \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--max-num-batched-tokens REPLACE_BATCHED_TOKENS \\\n--max-num-seqs REPLACE_CONCURRENT_SEQUENCES \\\n--reasoning-parser qwen3 \\\n--enable-auto-tool-choice \\\n--tool-call-parser qwen3_coder \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "gemma-4-31b-it-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": 1,
+          "commandTemplate": "source .venv-vllm/bin/activate\n\nexport CUDA_VISIBLE_DEVICES=REPLACE_GPU_IDS\n\nvllm serve google/gemma-4-31B-it \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name gemma-4-31b-it-bf16 \\\n--tensor-parallel-size REPLACE_GPU_COUNT \\\n--trust-remote-code \\\n--dtype auto \\\n--gpu-memory-utilization REPLACE_GPU_MEMORY_FRACTION \\\n--max-model-len REPLACE_CONTEXT_LENGTH \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--max-num-batched-tokens REPLACE_BATCHED_TOKENS \\\n--max-num-seqs REPLACE_CONCURRENT_SEQUENCES \\\n--enable-auto-tool-choice \\\n--tool-call-parser gemma4 \\\n--reasoning-parser gemma4 \\\n--chat-template vllm_parsers/tool_chat_template_gemma4.jinja \\\n--limit-mm-per-prompt '{\"image\": 0, \"audio\": 0}' \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "qwen3.6-35b-a3b-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": 1,
+          "commandTemplate": "source .venv-vllm/bin/activate\n\nexport CUDA_VISIBLE_DEVICES=REPLACE_GPU_IDS\n\nvllm serve Qwen/Qwen3.6-35B-A3B \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name qwen3.6-35b-a3b-bf16 \\\n--tensor-parallel-size REPLACE_GPU_COUNT \\\n--trust-remote-code \\\n--dtype auto \\\n--gpu-memory-utilization REPLACE_GPU_MEMORY_FRACTION \\\n--max-model-len REPLACE_CONTEXT_LENGTH \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--max-num-batched-tokens REPLACE_BATCHED_TOKENS \\\n--max-num-seqs REPLACE_CONCURRENT_SEQUENCES \\\n--reasoning-parser qwen3 \\\n--enable-auto-tool-choice \\\n--tool-call-parser qwen3_coder \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "gpt-oss-120b-bf16",
+          "thinkingToggle": false,
+          "maxWorkers": 1,
+          "commandTemplate": "source .venv-vllm/bin/activate\n\nexport CUDA_VISIBLE_DEVICES=REPLACE_GPU_IDS\n\nvllm serve openai/gpt-oss-120b \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name gpt-oss-120b-bf16 \\\n--tensor-parallel-size REPLACE_GPU_COUNT \\\n--trust-remote-code \\\n--dtype auto \\\n--gpu-memory-utilization REPLACE_GPU_MEMORY_FRACTION \\\n--max-model-len REPLACE_CONTEXT_LENGTH \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--max-num-batched-tokens REPLACE_BATCHED_TOKENS \\\n--max-num-seqs REPLACE_CONCURRENT_SEQUENCES \\\n--enable-auto-tool-choice \\\n--tool-call-parser openai \\\n--reasoning-parser openai_gptoss \\\n--generation-config vllm"
+        }
+      ]
+    },
+    "mistral": {
+      "enabled": true,
+      "opencodeProviderId": "mistral",
+      "models": [
+        {
+          "modelId": "mistral-medium-2604",
+          "variants": [
+            "none",
+            "high"
+          ]
+        }
+      ]
+    },
+    "opencode-go": {
+      "enabled": true,
+      "opencodeProviderId": "opencode-go",
+      "models": [
+        {
+          "modelId": "deepseek-v4-flash",
+          "variants": [
+            "max"
+          ]
+        },
+        {
+          "modelId": "mimo-v2.5",
+          "variants": [
+            "high"
+          ]
+        },
+        {
+          "modelId": "minimax-m3",
+          "variants": [
+            "none"
+          ]
+        },
+        {
+          "modelId": "glm-5.2",
+          "variants": [
+            "none"
+          ]
+        }
+      ]
+    },
+    "openai": {
+      "enabled": true,
+      "opencodeProviderId": "openai",
+      "models": [
+        {
+          "modelId": "gpt-5.5",
+          "variants": [
+            "xhigh"
+          ]
+        }
+      ]
+    }
+  }
+}

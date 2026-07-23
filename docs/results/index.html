@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive results for the Agentic LLMs for Network Attack Detection benchmark.">
+  <link rel="canonical" href="https://maureille.github.io/agentic-pcap/results/">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/results.js" defer></script>
+  <title>Paper Results | Agentic LLMs for Network Attack Detection</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">Agentic PCAP Benchmark</a>
+      <nav class="site-nav" aria-label="Results navigation">
+        <a href="../">Home</a>
+        <a href="#detection" aria-current="page">Detection</a>
+        <a href="#robustness">Robustness</a>
+        <a href="#efficiency">Efficiency</a>
+        <a href="#serving">Serving</a>
+        <a href="../dashboard/" target="_blank" rel="noopener noreferrer">Dashboard ↗</a>
+        <a href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Dataset ↗</a>
+        <a href="https://github.com/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Code ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="results-hero">
+      <p class="eyebrow">Interactive paper results</p>
+      <h1>Measurements and results</h1>
+      <p class="lede">
+        Can an LLM agent investigate a packet capture using its own analysis
+        queries, distinguish attacks from benign traffic, and identify the
+        correct attack class?
+      </p>
+      <p class="context-note">
+        The agent receives only a PCAP path and natural-language descriptions of
+        11 possible attacks. It receives no precomputed packet features or
+        traffic summary. The accompanying paper is in preparation; values below
+        reproduce its result tables and figures. Model and runtime configurations
+        remain on the
+        <a href="https://huggingface.co/datasets/maureille/agentic-pcap#released-configurations" target="_blank" rel="noopener noreferrer">canonical Hugging Face release</a>.
+      </p>
+    </section>
+
+    <section class="study-context" aria-label="Study design">
+      <article>
+        <strong>44 PCAPs</strong>
+        <p>Thirty-minute captures: 22 contain an attack and 22 are benign.</p>
+      </article>
+      <article>
+        <strong>Two traffic conditions</strong>
+        <p>Normal idle testbed activity versus substantially more generated benign background traffic.</p>
+      </article>
+      <article>
+        <strong>Six prompt variants</strong>
+        <p>The same attack descriptions with progressively more investigation guidance.</p>
+      </article>
+      <article>
+        <strong>4,752 investigations</strong>
+        <p>Each of 18 model/reasoning configurations evaluates all 44 captures with all six prompts.</p>
+      </article>
+    </section>
+
+    <section class="highlights" aria-label="Result highlights">
+      <div class="highlight">
+        <strong>100%</strong>
+        <span>GPT-5.5 binary F1 and exact identification in both traffic conditions.</span>
+      </div>
+      <div class="highlight">
+        <strong>98.5%</strong>
+        <span>GLM 5.2 exact identification with generated high background traffic.<br>Detection F1: 94.9%.</span>
+      </div>
+      <div class="highlight">
+        <strong>83.6%</strong>
+        <span>Best local high-background F1: Qwen 3.6 27B with thinking disabled.<br>Exact identification: 72.7%.</span>
+      </div>
+      <div class="highlight">
+        <strong class="throughput-value">42.6 investigations/h</strong>
+        <span>Best measured local throughput for Qwen 3.6 27B, reached with eight workers.</span>
+      </div>
+    </section>
+
+    <section class="result-section" id="detection">
+      <div class="section-heading">
+        <p class="eyebrow">01 · Detection and identification</p>
+        <h2>Detection performance changes with background traffic</h2>
+        <p>
+          Each condition contains 132 investigations per configuration:
+          22 captures evaluated with all six prompt variants. Use the controls to
+          compare binary detection F1 or end-to-end exact attack identification.
+        </p>
+      </div>
+
+      <div class="definition-grid" aria-label="Traffic condition definitions">
+        <article class="definition">
+          <h3>Low background traffic</h3>
+          <p>
+            Captures contain only the scenario traffic and the testbed's normal
+            idle activity. No extra background traffic is generated.
+          </p>
+        </article>
+        <article class="definition">
+          <h3>Generated high background traffic</h3>
+          <p>
+            The same type of scenario is combined with substantially more
+            automatically generated benign activity, including external traffic.
+          </p>
+        </article>
+      </div>
+
+      <div class="metric-guide" aria-label="Primary metric definitions">
+        <div>
+          <strong>Binary detection F1</strong>
+          <p>Measures whether the agent separates attack captures from benign captures, without requiring the correct attack class.</p>
+        </div>
+        <div>
+          <strong>Exact identification</strong>
+          <p>Requires the final decision to be fully correct: benign, or the correct one of the 11 attack labels.</p>
+        </div>
+      </div>
+
+      <div class="explorer">
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">Traffic condition</span>
+            <div class="segmented" id="traffic-controls">
+              <button type="button" data-traffic="low" aria-pressed="false">Low background</button>
+              <button type="button" data-traffic="high" aria-pressed="true">Generated high</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Ranking metric</span>
+            <div class="segmented" id="metric-controls">
+              <button type="button" data-metric="f1" aria-pressed="true">Detection F1</button>
+              <button type="button" data-metric="e" aria-pressed="false">Exact identification</button>
+            </div>
+          </div>
+          <label class="control-group">
+            <span class="control-label">Serving group</span>
+            <select id="group-filter">
+              <option value="all">All configurations</option>
+              <option value="local">Locally served (vLLM)</option>
+              <option value="external">External API, open-weight</option>
+              <option value="reference">Proprietary API reference</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="table-note" id="comparison-summary" aria-live="polite"></p>
+        <div class="bar-list" id="result-bars"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Model and setting</th>
+                <th scope="col">Size T/A (B)</th>
+                <th scope="col">TP/FN/FP/TN</th>
+                <th scope="col">P</th>
+                <th scope="col">R</th>
+                <th scope="col">F1</th>
+                <th scope="col">A</th>
+                <th scope="col">E</th>
+              </tr>
+            </thead>
+            <tbody id="detection-body"></tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          T/A denotes total and active parameters in billions. P, R, F1, A, and
+          E are precision, recall, binary F1, binary accuracy, and exact attack
+          identification. Within each serving group, bold marks the best F1 or
+          E value and underlining marks the second-best distinct value.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <figure class="paper-figure">
+          <button class="figure-button" type="button" data-figure="../assets/figures/fig_performance_by_serving_regime.svg" data-title="Detection and exact identification">
+            <img src="../assets/figures/fig_performance_by_serving_regime.svg" alt="Binary detection F1 and exact identification by serving group and traffic condition.">
+          </button>
+          <figcaption>
+            <strong>Detection and exact identification.</strong>
+            Each point contains 132 sessions per traffic condition.
+          </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <button class="figure-button" type="button" data-figure="../assets/figures/fig_realistic_error_profile.svg" data-title="High-background error profile">
+            <img src="../assets/figures/fig_realistic_error_profile.svg" alt="False negatives and false positives with generated high background traffic.">
+          </button>
+          <figcaption>
+            <strong>High-background error profile.</strong>
+            False negatives and false positives across 66 attack and 66 benign sessions per configuration.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="result-section" id="robustness">
+      <div class="section-heading">
+        <p class="eyebrow">02 · Reasoning and prompt guidance</p>
+        <h2>The effects of reasoning mode and prompt guidance vary by model</h2>
+        <p>
+          “Thinking” is the model/provider reasoning mode; it is distinct from
+          the agent's repeated tool-use loop. The P0–P5 prompts keep the same
+          attack descriptions and output labels while progressively adding
+          observable indicators, differential guidance, workflow advice, and
+          evidence requirements. Every prompt is evaluated on the same 44 captures.
+        </p>
+        <p>
+          Neither intervention helps uniformly: GPT-5.5 is invariant across
+          P0–P5, while smaller local configurations can span more than 50 F1
+          points.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <figure class="paper-figure wide">
+          <button class="figure-button" type="button" data-figure="../assets/figures/fig_thinking_effect_by_traffic.svg" data-title="Effect of model-side thinking">
+            <img src="../assets/figures/fig_thinking_effect_by_traffic.svg" alt="Enabled-minus-disabled differences in detection F1 and accuracy by local model and traffic condition." loading="lazy">
+          </button>
+          <figcaption>
+            <strong>Effect of model-side thinking.</strong>
+            Positive values favor thinking enabled; every value compares matched sets of 132 sessions.
+          </figcaption>
+        </figure>
+        <figure class="paper-figure wide">
+          <button class="figure-button" type="button" data-figure="../assets/figures/fig_prompt_robustness_by_traffic.svg" data-title="Prompt sensitivity">
+            <img src="../assets/figures/fig_prompt_robustness_by_traffic.svg" alt="Prompt-level detection F1 heatmaps and ranges for six prompt variants." loading="lazy">
+          </button>
+          <figcaption>
+            <strong>Prompt sensitivity.</strong>
+            Each cell contains 22 sessions. Markers show row maxima and minima; bars show the P0–P5 range.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="result-section" id="efficiency">
+      <div class="section-heading">
+        <p class="eyebrow">03 · Interaction, tokens, and API cost</p>
+        <h2>The investigation history dominates the workload</h2>
+        <p>
+          Across the 18 configurations, model calls range from 2,795 to 12,762
+          and recorded tokens from 76.3 to 552.1 million. Sort the complete
+          footprint table by the resource of interest.
+        </p>
+      </div>
+
+      <div class="metric-guide" aria-label="Interaction metric definitions">
+        <div>
+          <strong>Model call versus tool call</strong>
+          <p>A model call is one request to the LLM. A tool call is an external action selected by the agent, such as a TShark, shell, or Python command.</p>
+        </div>
+        <div>
+          <strong>Cumulative tokens</strong>
+          <p>Token totals are summed across every model call in all 264 investigations for that configuration; they are not a single context window.</p>
+        </div>
+      </div>
+
+      <div class="explorer">
+        <div class="control-row resource-controls">
+          <div class="control-group">
+            <span class="control-label">Sort ascending by</span>
+            <div class="segmented" id="resource-controls">
+              <button type="button" data-resource="tokens" aria-pressed="true">Total tokens</button>
+              <button type="button" data-resource="modelCalls" aria-pressed="false">Model calls</button>
+              <button type="button" data-resource="toolCalls" aria-pressed="false">Tool calls</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Model and setting</th>
+                <th scope="col">Serving group</th>
+                <th scope="col">Model calls</th>
+                <th scope="col">Tool calls</th>
+                <th scope="col">Total tokens</th>
+                <th scope="col">Output + reasoning</th>
+                <th scope="col">Cache read</th>
+                <th scope="col">Other input</th>
+              </tr>
+            </thead>
+            <tbody id="resource-body"></tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          All rows contain 264 sessions. Token values are millions. Bold marks
+          the minimum in each column; underlining marks the second-lowest distinct value.
+        </p>
+      </div>
+
+      <div class="cost-grid">
+        <div class="plain-panel">
+          <h3>Estimated API cost</h3>
+          <p class="table-note">
+            Estimates use recorded token counters and published list prices as
+            of July 12, 2026. Local configurations have no provider API estimate.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">External configuration</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Per session</th>
+                </tr>
+              </thead>
+              <tbody id="cost-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="paper-figure">
+          <button class="figure-button" type="button" data-figure="../assets/figures/fig_api_cost_efficiency.svg" data-title="API cost and high-background detection">
+            <img src="../assets/figures/fig_api_cost_efficiency.svg" alt="High-background detection F1 versus estimated API cost per investigation." loading="lazy">
+          </button>
+          <figcaption>
+            <strong>Cost-efficiency comparison.</strong>
+            The dashed line is the observed Pareto frontier among the displayed API configurations.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="result-section" id="serving">
+      <div class="section-heading">
+        <p class="eyebrow">04 · Selected local model</p>
+        <h2>Eight workers provide the best measured throughput</h2>
+        <p>
+          This is a separate serving experiment for Qwen 3.6 27B on two NVIDIA
+          A100 80-GB PCIe GPUs, using one model-server replica per GPU. Eight
+          OpenCode workers completed the same 264-investigation workload in
+          6.20 hours at 42.6 investigations per hour, with no preemptions and
+          3.36 kWh of GPU-board energy. These throughput and energy measurements
+          describe this recorded hardware and serving setup.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <figure class="paper-figure">
+          <button class="figure-button" type="button" data-figure="../assets/figures/fig_qwen_worker_tradeoff.svg" data-title="Qwen 3.6 27B worker trade-off">
+            <img src="../assets/figures/fig_qwen_worker_tradeoff.svg" alt="Throughput, prefix-cache behavior, and energy for four worker counts." loading="lazy">
+          </button>
+          <figcaption>
+            <strong>Worker trade-off.</strong>
+            Throughput, prefix-cache behavior, and GPU-board energy for 4, 8, 12, and 48 workers.
+          </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <button class="figure-button" type="button" data-figure="../assets/figures/fig_qwen_serving_traffic_profile.svg" data-title="Serving profile by traffic condition">
+            <img src="../assets/figures/fig_qwen_serving_traffic_profile.svg" alt="Latency, tool activity, and cumulative input tokens by traffic condition." loading="lazy">
+          </button>
+          <figcaption>
+            <strong>Serving profile by traffic condition.</strong>
+            High background traffic increases latency, tool activity, and cumulative input tokens.
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="primary-actions">
+        <a class="action-card" href="../dashboard/" target="_blank" rel="noopener noreferrer">
+          <strong>Continue to the full dashboard</strong>
+          <span>Inspect aggregate metrics or drill down to individual capture-level decisions and sessions.</span>
+          <span class="arrow">Open dashboard ↗</span>
+        </a>
+        <a class="action-card" href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">
+          <strong>Open the canonical release</strong>
+          <span>Download the PCAPs, 4,752 session artifacts, metadata, and machine-readable summaries.</span>
+          <span class="arrow">Open Hugging Face ↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="figure-dialog" aria-labelledby="figure-dialog-title">
+    <div class="dialog-header">
+      <strong id="figure-dialog-title"></strong>
+      <button class="dialog-close" type="button">Close</button>
+    </div>
+    <img id="figure-dialog-image" alt="">
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Result data and figures: CC BY 4.0 · Site software: MIT</span>
+      <span><a href="../">Project home</a> · © 2026 Matthieu Aureille and Jan Fesl</span>
+    </div>
+  </footer>
+</body>
+</html>

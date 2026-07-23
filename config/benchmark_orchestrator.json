@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "runner": {
+    "pythonBinary": "python3",
+    "script": "scripts/run_benchmark.py",
+    "runs": "all",
+    "promptVariants": "all",
+    "opencodeBinary": "opencode",
+    "maxModelCalls": 0,
+    "maxContinuations": 5
+  },
+  "providers": {
+    "vllm": {
+      "enabled": true,
+      "ssh": {
+        "hostEnv": "BENCHMARK_VLLM_SSH_HOST",
+        "userEnv": "BENCHMARK_VLLM_SSH_USER",
+        "portEnv": "BENCHMARK_VLLM_SSH_PORT",
+        "passwordEnv": "BENCHMARK_VLLM_SSH_PASSWORD",
+        "defaultPort": 22,
+        "strictHostKeyChecking": "accept-new"
+      },
+      "server": {
+        "remoteWorkingDirectory": "",
+        "startupPattern": "Application startup complete.",
+        "startupTimeoutSeconds": 900,
+        "shutdownGraceSeconds": 120,
+        "defaultMaxWorkers": 1,
+        "workerOversubscriptionFactor": 2,
+        "maxConcurrentBatches": 2
+      },
+      "models": [
+        {
+          "modelId": "qwen3.5-9b-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": null,
+          "commandTemplate": "source .venv-vllm-v0_21_0/bin/activate\n\nexport CUDA_HOME=/usr/local/cuda-12.4\nexport CUDA_PATH=/usr/local/cuda-12.4\nexport CUDACXX=/usr/local/cuda-12.4/bin/nvcc\nexport PATH=\"$CUDA_HOME/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}\"\nexport CUDA_VISIBLE_DEVICES=0\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn\nexport PYTORCH_ALLOC_CONF=expandable_segments:True\nexport VLLM_LOG_STATS_INTERVAL=2\n\nvllm serve Qwen/Qwen3.5-9B \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name qwen3.5-9b-bf16 \\\n--tensor-parallel-size 1 \\\n--trust-remote-code \\\n--dtype bfloat16 \\\n--gpu-memory-utilization 0.98 \\\n--max-model-len 262144 \\\n--kv-cache-dtype bfloat16 \\\n--enable-prefix-caching \\\n--performance-mode throughput \\\n--max-num-batched-tokens 131072 \\\n--max-num-seqs 32 \\\n--reasoning-parser qwen3 \\\n--enable-auto-tool-choice \\\n--tool-call-parser qwen3_coder \\\n--language-model-only \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "gemma-4-12b-it-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": null,
+          "commandTemplate": "source .venv-vllm-v0_22_1/bin/activate\n\nexport CUDA_HOME=/usr/local/cuda-12.4\nexport CUDA_PATH=/usr/local/cuda-12.4\nexport CUDACXX=/usr/local/cuda-12.4/bin/nvcc\nexport PATH=\"$CUDA_HOME/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}\"\nexport CUDA_VISIBLE_DEVICES=0,1\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn\nexport PYTORCH_ALLOC_CONF=expandable_segments:True\nexport VLLM_LOG_STATS_INTERVAL=2\n\nvllm serve google/gemma-4-12B-it \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name gemma-4-12b-it-bf16 \\\n--tensor-parallel-size 2 \\\n--dtype bfloat16 \\\n--trust-remote-code \\\n--gpu-memory-utilization 0.97 \\\n--max-model-len 262144 \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--performance-mode throughput \\\n--async-scheduling \\\n--max-num-batched-tokens 131072 \\\n--max-num-seqs 32 \\\n--enable-auto-tool-choice \\\n--tool-call-parser gemma4 \\\n--reasoning-parser gemma4 \\\n--chat-template vllm_parsers/custom_pub_chat_template_gemma4.jinja \\\n--limit-mm-per-prompt '{\"image\": 0, \"audio\": 0}' \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "qwen3.6-27b-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": null,
+          "commandTemplate": "source .venv-vllm-v0_21_0/bin/activate\n\nexport CUDA_HOME=/usr/local/cuda-12.4\nexport CUDA_PATH=/usr/local/cuda-12.4\nexport CUDACXX=/usr/local/cuda-12.4/bin/nvcc\nexport PATH=\"$CUDA_HOME/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}\"\nexport CUDA_VISIBLE_DEVICES=0,1\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn\nexport PYTORCH_ALLOC_CONF=expandable_segments:True\nexport VLLM_LOG_STATS_INTERVAL=2\n\nvllm serve Qwen/Qwen3.6-27B \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--enable-auto-tool-choice \\\n--tool-call-parser qwen3_coder \\\n--reasoning-parser qwen3 \\\n--served-model-name qwen3.6-27b-bf16 \\\n--tensor-parallel-size 2 \\\n--trust-remote-code \\\n--gpu-memory-utilization 0.98 \\\n--max-model-len 262144 \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--performance-mode throughput \\\n--max-num-batched-tokens 32768 \\\n--max-num-seqs 32 \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "gemma-4-31b-it-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": null,
+          "commandTemplate": "source .venv-vllm-v0_21_0/bin/activate\n\nexport CUDA_HOME=/usr/local/cuda-12.4\nexport CUDA_PATH=/usr/local/cuda-12.4\nexport CUDACXX=/usr/local/cuda-12.4/bin/nvcc\nexport PATH=\"$CUDA_HOME/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}\"\nexport CUDA_VISIBLE_DEVICES=0,1\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn\nexport PYTORCH_ALLOC_CONF=expandable_segments:True\nexport VLLM_LOG_STATS_INTERVAL=2\n\nvllm serve google/gemma-4-31B-it \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name gemma-4-31b-it-bf16 \\\n--tensor-parallel-size 2 \\\n--dtype bfloat16 \\\n--trust-remote-code \\\n--gpu-memory-utilization 0.98 \\\n--max-model-len 262144 \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--performance-mode throughput \\\n--async-scheduling \\\n--max-num-batched-tokens 8192 \\\n--max-num-seqs 8 \\\n--enable-auto-tool-choice \\\n--tool-call-parser gemma4 \\\n--reasoning-parser gemma4 \\\n--chat-template vllm_parsers/tool_chat_template_gemma4.jinja \\\n--limit-mm-per-prompt '{\"image\": 0, \"audio\": 0}' \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "qwen3.6-35b-a3b-bf16",
+          "thinkingToggle": true,
+          "maxWorkers": null,
+          "commandTemplate": "source .venv-vllm-v0_21_0/bin/activate\n\nexport CUDA_HOME=/usr/local/cuda-12.4\nexport CUDA_PATH=/usr/local/cuda-12.4\nexport CUDACXX=/usr/local/cuda-12.4/bin/nvcc\nexport PATH=\"$CUDA_HOME/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}\"\nexport CUDA_VISIBLE_DEVICES=0,1\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn\nexport PYTORCH_ALLOC_CONF=expandable_segments:True\nexport VLLM_LOG_STATS_INTERVAL=2\n\nvllm serve Qwen/Qwen3.6-35B-A3B \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name qwen3.6-35b-a3b-bf16 \\\n--tensor-parallel-size 2 \\\n--trust-remote-code \\\n--dtype bfloat16 \\\n--gpu-memory-utilization 0.96 \\\n--max-model-len 262144 \\\n--kv-cache-dtype auto \\\n--enable-prefix-caching \\\n--performance-mode throughput \\\n--max-num-batched-tokens 32768 \\\n--max-num-seqs 16 \\\n--reasoning-parser qwen3 \\\n--enable-auto-tool-choice \\\n--tool-call-parser qwen3_coder \\\n--language-model-only \\\n--generation-config vllm \\\n--default-chat-template-kwargs '{\"enable_thinking\": {thinking_json}}'"
+        },
+        {
+          "modelId": "gpt-oss-120b-bf16",
+          "thinkingToggle": false,
+          "maxWorkers": null,
+          "commandTemplate": "source .venv-vllm-v0_21_0/bin/activate\n\nexport CUDA_HOME=/usr/local/cuda-12.4\nexport CUDA_PATH=/usr/local/cuda-12.4\nexport CUDACXX=/usr/local/cuda-12.4/bin/nvcc\nexport PATH=\"$CUDA_HOME/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}\"\nexport CUDA_VISIBLE_DEVICES=0,1\nexport CUDA_DEVICE_ORDER=PCI_BUS_ID\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn\nexport PYTORCH_ALLOC_CONF=expandable_segments:True\nexport VLLM_LOG_STATS_INTERVAL=2\n\nvllm serve openai/gpt-oss-120b \\\n--host 127.0.0.1 \\\n--port 8016 \\\n--served-model-name gpt-oss-120b-bf16 \\\n--tensor-parallel-size 2 \\\n--trust-remote-code \\\n--gpu-memory-utilization 0.95 \\\n--max-model-len 131072 \\\n--enable-prefix-caching \\\n--performance-mode throughput \\\n--async-scheduling \\\n--max-num-batched-tokens 65536 \\\n--max-num-seqs 32 \\\n--enable-auto-tool-choice \\\n--tool-call-parser openai \\\n--reasoning-parser openai_gptoss \\\n--generation-config vllm"
+        }
+      ]
+    },
+    "mistral": {
+      "enabled": true,
+      "opencodeProviderId": "mistral",
+      "models": [
+        {
+          "modelId": "mistral-medium-2604",
+          "variants": [
+            "none",
+            "high"
+          ]
+        }
+      ]
+    },
+    "opencode-go": {
+      "enabled": true,
+      "opencodeProviderId": "opencode-go",
+      "models": [
+        {
+          "modelId": "deepseek-v4-flash",
+          "variants": [
+            "max"
+          ]
+        },
+        {
+          "modelId": "mimo-v2.5",
+          "variants": [
+            "high"
+          ]
+        },
+        {
+          "modelId": "minimax-m3",
+          "variants": [
+            "none"
+          ]
+        },
+        {
+          "modelId": "glm-5.2",
+          "variants": [
+            "none"
+          ]
+        }
+      ]
+    },
+    "openai": {
+      "enabled": true,
+      "opencodeProviderId": "openai",
+      "models": [
+        {
+          "modelId": "gpt-5.5",
+          "variants": [
+            "xhigh"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "presets": [
+    {
+      "id": "mistral-medium-3.5",
+      "group": "External APIs - July 12, 2026",
+      "label": "Mistral Medium 3.5",
+      "rates": {
+        "input": 1.5,
+        "cacheRead": 0.15,
+        "cacheWrite": 1.5,
+        "output": 7.5
+      },
+      "note": "Mistral Medium 3.5 list prices per 1M tokens as of July 12, 2026. Cache writes use the uncached-input rate because no separate cache-write rate is used in the manuscript estimate."
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "group": "External APIs - July 12, 2026",
+      "label": "DeepSeek V4 Flash",
+      "rates": {
+        "input": 0.14,
+        "cacheRead": 0.0028,
+        "cacheWrite": 0.14,
+        "output": 0.28
+      },
+      "note": "DeepSeek V4 Flash list prices per 1M tokens as of July 12, 2026. Cache writes use the uncached-input rate because no separate cache-write rate is used in the manuscript estimate."
+    },
+    {
+      "id": "mimo-v2.5",
+      "group": "External APIs - July 12, 2026",
+      "label": "MiMo V2.5",
+      "rates": {
+        "input": 0.14,
+        "cacheRead": 0.0028,
+        "cacheWrite": 0.14,
+        "output": 0.28
+      },
+      "note": "MiMo V2.5 list prices per 1M tokens as of July 12, 2026. Cache writes use the uncached-input rate because no separate cache-write rate is used in the manuscript estimate."
+    },
+    {
+      "id": "minimax-m3",
+      "group": "External APIs - July 12, 2026",
+      "label": "MiniMax M3",
+      "rates": {
+        "input": 0.3,
+        "cacheRead": 0.06,
+        "cacheWrite": 0.3,
+        "output": 1.2
+      },
+      "note": "MiniMax M3 standard-tier list prices per 1M tokens as of July 12, 2026. Cache writes use the uncached-input rate because no separate cache-write rate is used in the manuscript estimate."
+    },
+    {
+      "id": "glm-5.2",
+      "group": "External APIs - July 12, 2026",
+      "label": "GLM 5.2",
+      "rates": {
+        "input": 1.4,
+        "cacheRead": 0.26,
+        "cacheWrite": 1.4,
+        "output": 4.4
+      },
+      "note": "GLM 5.2 list prices per 1M tokens as of July 12, 2026. Cache writes use the uncached-input rate because no separate cache-write rate is used in the manuscript estimate."
+    },
+    {
+      "id": "openai-gpt-5.5-short",
+      "group": "OpenAI - Standard short context",
+      "label": "gpt-5.5",
+      "rates": {
+        "input": 5,
+        "cacheRead": 0.5,
+        "cacheWrite": 5,
+        "output": 30
+      },
+      "note": "OpenAI gpt-5.5 short-context pricing per 1M tokens as of July 12, 2026. Cache write uses input price because no separate write price is listed."
+    },
+    {
+      "id": "openai-gpt-5.5-long",
+      "group": "OpenAI - Standard long context",
+      "label": "gpt-5.5 >272K tokens",
+      "rates": {
+        "input": 10,
+        "cacheRead": 1,
+        "cacheWrite": 10,
+        "output": 45
+      },
+      "note": "OpenAI gpt-5.5 long-context pricing per 1M tokens as of July 12, 2026. Cache write uses input price because no separate write price is listed."
+    }
+  ]
+}

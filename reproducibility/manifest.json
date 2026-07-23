@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "status": "complete",
+  "last_updated": "2026-07-20",
+  "benchmark": {
+    "repository": "https://github.com/maureille/agentic-pcap",
+    "dataset_repository": "https://huggingface.co/datasets/maureille/agentic-pcap",
+    "configured_pcaps": 44,
+    "prompt_variants": 6,
+    "model_and_runtime_configurations": 18,
+    "agent_investigations": 4752
+  },
+  "pcap_generation": {
+    "gns3_version": "2.2.38",
+    "environment_manifest": "gns3_environment.json",
+    "capture_links": [
+      {
+        "nodes": ["R1-EDGE", "R2-CORE"],
+        "link_id": "e2ce7604-f08f-41ea-9b20-cbcd9d9fc33a"
+      },
+      {
+        "nodes": ["R2-CORE", "R3-L2-BRIDGE"],
+        "link_id": "6eafac9b-6f62-4e92-ba65-867911bab2af"
+      }
+    ]
+  },
+  "agent_runtime": {
+    "opencode_version": "1.15.13",
+    "tshark_version": "4.6.6",
+    "container": {
+      "image_tag": "agentic-llm-kali:latest",
+      "image_id": "sha256:69898ef88ea02d69ae97dbbd39342e283d56a535db0ee271fa27902c5e9834aa",
+      "image_manifest_digest": "sha256:d70fbf63be2c0df62d92b77ea0a6fdfc85ad889e1bfa640bdf5adc20d3ddae8a",
+      "image_created_utc": "2026-06-02T19:21:11.251761986Z",
+      "docker_server_version": "29.5.0",
+      "base_image": {
+        "reference": "kalilinux/kali-rolling:latest",
+        "platform": "linux/amd64",
+        "digest": "sha256:82c8e267c5b46031c6671f7dc8a30b240dabdc7d129e07ac9290ec06dac9b93c",
+        "oci_version": "2026.05.31",
+        "oci_created_utc": "2026-05-31T04:04:58Z",
+        "source_revision": "4d1ddb93"
+      },
+      "execution": {
+        "network_mode": "host",
+        "repository_mount": "/workspace",
+        "gpu_passthrough": false,
+        "cpu_limit": 20,
+        "memory_limit": "80g",
+        "shared_memory": "8g"
+      }
+    }
+  },
+  "local_inference": {
+    "host_gpu": "2x NVIDIA A100 80GB PCIe",
+    "vllm": {
+      "default_version": "0.21.0",
+      "serving_experiment_version": "0.23.0",
+      "exception": {
+        "served_model_name": "gemma-4-12b-it-bf16",
+        "version": "0.22.1"
+      }
+    },
+    "model_weights": [
+      {
+        "served_model_name": "gemma-4-12b-it-bf16",
+        "huggingface_repository": "google/gemma-4-12B-it",
+        "revision": "5926caa4ec0cac5cbfadaf4077420520de1d5205"
+      },
+      {
+        "served_model_name": "gemma-4-31b-it-bf16",
+        "huggingface_repository": "google/gemma-4-31B-it",
+        "revision": "3548789868c5356dbf307c98e6f609007b82b3eb"
+      },
+      {
+        "served_model_name": "gpt-oss-120b-bf16",
+        "huggingface_repository": "openai/gpt-oss-120b",
+        "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+        "reported_precision": "MXFP4"
+      },
+      {
+        "served_model_name": "qwen3.5-9b-bf16",
+        "huggingface_repository": "Qwen/Qwen3.5-9B",
+        "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+      },
+      {
+        "served_model_name": "qwen3.6-27b-bf16",
+        "huggingface_repository": "Qwen/Qwen3.6-27B",
+        "revision": "6a9e13bd6fc8f0983b9b99948120bc37f49c13e9"
+      },
+      {
+        "served_model_name": "qwen3.6-35b-a3b-bf16",
+        "huggingface_repository": "Qwen/Qwen3.6-35B-A3B",
+        "revision": "995ad96eacd98c81ed38be0c5b274b04031597b0"
+      }
+    ]
+  },
+  "provider_hosted_models": [
+    {
+      "provider": "mistral",
+      "model_id": "mistral-medium-2604",
+      "reported_name": "Mistral Medium 3.5",
+      "reasoning_variants": ["none", "high"]
+    },
+    {
+      "provider": "opencode-go",
+      "model_id": "deepseek-v4-flash",
+      "reported_name": "DeepSeek V4 Flash",
+      "reasoning_variant": "max"
+    },
+    {
+      "provider": "opencode-go",
+      "model_id": "mimo-v2.5",
+      "reported_name": "MiMo V2.5",
+      "reasoning_variant": "high"
+    },
+    {
+      "provider": "opencode-go",
+      "model_id": "minimax-m3",
+      "reported_name": "MiniMax M3",
+      "reasoning_variant": "provider default"
+    },
+    {
+      "provider": "opencode-go",
+      "model_id": "glm-5.2",
+      "reported_name": "GLM 5.2",
+      "reasoning_variant": "provider default"
+    },
+    {
+      "provider": "openai",
+      "model_id": "gpt-5.5",
+      "reported_name": "GPT-5.5",
+      "reasoning_variant": "xhigh"
+    }
+  ],
+  "pcap_manifest": "https://huggingface.co/datasets/maureille/agentic-pcap/blob/main/metadata/captures.csv"
+}

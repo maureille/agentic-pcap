@@ -1,0 +1,2904 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>General Benchmark Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b0f14;
+      --header: #0f151c;
+      --panel: #141a22;
+      --panel-soft: #10161d;
+      --control: #15202b;
+      --menu: #101720;
+      --table-head: #101720;
+      --sticky-cell: #111922;
+      --row-hover: rgba(100, 181, 255, 0.06);
+      --best-cell: rgba(46, 204, 113, 0.13);
+      --hist-plot: rgba(6, 12, 18, 0.24);
+      --hist-grid: rgba(255, 255, 255, 0.08);
+      --hist-axis: rgba(180, 198, 214, 0.28);
+      --hist-outside: #415060;
+      --focus-outline: rgba(255, 255, 255, 0.34);
+      --ink: #e7edf4;
+      --muted: #91a0ae;
+      --line: #2b3542;
+      --soft-line: rgba(255, 255, 255, 0.06);
+      --subtle-line: rgba(255, 255, 255, 0.04);
+      --accent-soft: rgba(100, 181, 255, 0.08);
+      --accent-line: rgba(100, 181, 255, 0.42);
+      --floating-primary: #64b5ff;
+      --floating-primary-ink: #071014;
+      --floating-secondary: #172231;
+      --floating-secondary-ink: #e7edf4;
+      --checkbox-bg: #0f151c;
+      --checkbox-border: #748294;
+      --scrollbar-track: #111922;
+      --scrollbar-thumb: #5f6d7b;
+      --scrollbar-thumb-hover: #7d8ea0;
+      --range-track: #2f3b48;
+      --range-thumb: #64b5ff;
+      --shadow: rgba(0, 0, 0, 0.32);
+      --strong-shadow: rgba(0, 0, 0, 0.42);
+      --badge-ink: #071014;
+      --mode-ink: #b8dcff;
+      --accent: #64b5ff;
+      --success: #2ecc71;
+      --not-detected: #f5a623;
+      --wrong: #ef5350;
+      --no-conclusion: #9aa4af;
+    }
+    body[data-theme="light"] {
+      --bg: #f6f8fb;
+      --header: #ffffff;
+      --panel: #ffffff;
+      --panel-soft: #edf2f7;
+      --control: #eef4fb;
+      --menu: #ffffff;
+      --table-head: #eef3f8;
+      --sticky-cell: #f8fafc;
+      --row-hover: rgba(31, 111, 190, 0.08);
+      --best-cell: rgba(46, 204, 113, 0.14);
+      --hist-plot: #f5f8fb;
+      --hist-grid: rgba(90, 112, 132, 0.16);
+      --hist-axis: rgba(90, 112, 132, 0.28);
+      --hist-outside: #8da0b2;
+      --focus-outline: rgba(31, 111, 190, 0.34);
+      --ink: #18212c;
+      --muted: #5d6c7a;
+      --line: #cfd8e3;
+      --soft-line: rgba(24, 33, 44, 0.12);
+      --subtle-line: rgba(24, 33, 44, 0.08);
+      --accent-soft: rgba(31, 111, 190, 0.10);
+      --accent-line: rgba(31, 111, 190, 0.38);
+      --floating-primary: #1769c2;
+      --floating-primary-ink: #ffffff;
+      --floating-secondary: #eaf3ff;
+      --floating-secondary-ink: #113c68;
+      --checkbox-bg: #ffffff;
+      --checkbox-border: #9aacbd;
+      --scrollbar-track: #edf2f7;
+      --scrollbar-thumb: #b8c6d4;
+      --scrollbar-thumb-hover: #8ea3b8;
+      --range-track: #d8e2ec;
+      --range-thumb: #6daff3;
+      --shadow: rgba(24, 33, 44, 0.14);
+      --strong-shadow: rgba(24, 33, 44, 0.22);
+      --badge-ink: #071014;
+      --mode-ink: #174f87;
+      --accent: #1f6fbe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--header);
+      padding: 18px 278px 18px 16px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .theme-toggle {
+      appearance: none;
+      position: fixed;
+      top: 16px;
+      right: 160px;
+      z-index: 62;
+      border: 1px solid var(--accent-line);
+      background: var(--floating-secondary);
+      color: var(--floating-secondary-ink);
+      border-radius: 999px;
+      width: 112px;
+      height: 40px;
+      padding: 0 12px 0 38px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+      box-shadow: 0 8px 28px var(--strong-shadow);
+      text-align: left;
+    }
+    .theme-toggle::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--floating-primary);
+      transform: translateY(-50%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.36);
+    }
+    body[data-theme="light"] .theme-toggle {
+      padding-left: 12px;
+      padding-right: 38px;
+      text-align: right;
+    }
+    body[data-theme="light"] .theme-toggle::before {
+      left: auto;
+      right: 8px;
+    }
+    main {
+      padding: 14px 14px 28px;
+      max-width: none;
+      width: 100%;
+      margin: 0 auto;
+    }
+    h1, h2 { margin: 0; letter-spacing: 0; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; margin-bottom: 14px; }
+    .meta { color: var(--muted); margin-top: 6px; font-size: 13px; }
+    .model-picker {
+      position: fixed;
+      top: 16px;
+      right: 14px;
+      z-index: 60;
+    }
+    .model-picker-toggle {
+      appearance: none;
+      border: 1px solid var(--floating-primary);
+      background: var(--floating-primary);
+      color: var(--floating-primary-ink);
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 30px var(--strong-shadow);
+      min-width: 132px;
+    }
+    .model-picker-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(460px, calc(100vw - 36px));
+      max-height: min(680px, calc(100vh - 90px));
+      overflow: auto;
+      border: 1px solid var(--line);
+      background: var(--menu);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 18px 44px var(--strong-shadow);
+      scrollbar-color: var(--line) var(--panel-soft);
+    }
+    input[type="checkbox"] {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      border: 1px solid var(--checkbox-border);
+      border-radius: 4px;
+      background: var(--checkbox-bg);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    input[type="checkbox"]::before {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid var(--floating-primary-ink);
+      border-width: 0 2px 2px 0;
+      transform: scale(0);
+      transform-origin: center;
+      transition: transform 120ms ease;
+    }
+    input[type="checkbox"]:checked {
+      border-color: var(--floating-primary);
+      background: var(--floating-primary);
+    }
+    input[type="checkbox"]:checked::before {
+      transform: rotate(45deg) scale(1);
+    }
+    input[type="checkbox"]:indeterminate {
+      border-color: var(--floating-primary);
+      background: var(--floating-primary);
+    }
+    input[type="checkbox"]:indeterminate::before {
+      width: 8px;
+      height: 0;
+      border-width: 0 0 2px 0;
+      transform: scale(1);
+    }
+    input[type="checkbox"]:focus-visible {
+      outline: 3px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+    * {
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+    *::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    *::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border: 3px solid var(--scrollbar-track);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+    .model-picker.open .model-picker-menu { display: block; }
+    .model-picker-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .model-picker-actions button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .model-picker-control {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .model-picker-control select {
+      background: var(--panel-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 8px;
+    }
+    .category-filter {
+      margin-bottom: 18px;
+    }
+    .category-filter-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .category-filter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .category-filter-actions button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .category-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .category-option {
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel-soft);
+      padding: 10px;
+    }
+    .category-option input { width: 16px; height: 16px; }
+    .category-name {
+      overflow-wrap: anywhere;
+      font-weight: 800;
+    }
+    .model-option {
+      display: grid;
+      grid-template-columns: 22px 1fr auto 72px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 2px;
+      border-top: 1px solid var(--soft-line);
+    }
+    .model-selector-group:first-of-type .model-option { border-top: 0; }
+    .model-option:first-of-type { border-top: 0; }
+    .model-option input { width: 16px; height: 16px; }
+    .model-name {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
+    .batch-expand,
+    .batch-expand-spacer {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+    }
+    .batch-expand {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      color: var(--ink);
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 900;
+      line-height: 16px;
+    }
+    .batch-option {
+      display: grid;
+      grid-template-columns: 22px 1fr auto 72px;
+      align-items: center;
+      gap: 8px;
+      margin-left: 28px;
+      padding: 7px 2px 7px 8px;
+      border-left: 1px solid var(--accent-line);
+      border-top: 1px solid var(--subtle-line);
+      background: var(--accent-soft);
+    }
+    .batch-option input { width: 15px; height: 15px; }
+    .batch-name {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .param-label {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      background: var(--panel);
+    }
+    .mode-label {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 4px;
+      margin-left: 4px;
+      border: 1px solid var(--accent-line);
+      border-radius: 999px;
+      color: var(--mode-ink);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      background: var(--accent-soft);
+    }
+    .score-badge {
+      min-width: 58px;
+      text-align: center;
+      color: var(--badge-ink);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .score-green { background: #48d26f; }
+    .score-yellow { background: #d6d65a; }
+    .score-orange { background: #f6a044; }
+    .score-red { background: #ef6666; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    .tabs button {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      background: var(--panel-soft);
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tabs button.active { background: var(--panel); color: var(--ink); }
+    .tab-panel { display: none; gap: 18px; }
+    .tab-panel.active { display: grid; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      min-width: 0;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .card-label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .card-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .card-calc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+      max-width: 260px;
+      white-space: normal;
+    }
+    .section-note {
+      color: var(--muted);
+      margin: -6px 0 12px;
+      font-size: 13px;
+    }
+    .calc-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .key-detection-note {
+      display: block;
+      color: var(--ink);
+      background: color-mix(in srgb, var(--accent) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .duration-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+    .duration-controls label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .duration-controls input[type="number"] {
+      width: 86px;
+      margin-left: 8px;
+      background: var(--panel-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .duration-controls input[type="range"] {
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .duration-controls input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: var(--range-track);
+      border-radius: 999px;
+    }
+    .duration-controls input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--range-thumb);
+      box-shadow: 0 1px 4px var(--shadow);
+    }
+    .duration-controls input[type="range"]::-moz-range-track {
+      height: 6px;
+      background: var(--range-track);
+      border-radius: 999px;
+    }
+    .duration-controls input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--range-thumb);
+      box-shadow: 0 1px 4px var(--shadow);
+    }
+    .duration-controls input[type="range"]:focus-visible {
+      outline: 3px solid var(--focus-outline);
+      outline-offset: 3px;
+      border-radius: 999px;
+    }
+    .cost-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .cost-controls label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .cost-controls input {
+      background: var(--panel-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 9px;
+    }
+    .check-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .mini-histogram {
+      display: grid;
+      grid-auto-flow: column;
+      align-items: end;
+      gap: 2px;
+      height: 24px;
+    }
+    .mini-histogram { width: 68px; }
+    .hist-bar {
+      min-width: 4px;
+      border-radius: 2px 2px 0 0;
+      background: var(--hist-outside);
+      opacity: 0.75;
+    }
+    .hist-bar.selected {
+      background: var(--accent);
+      opacity: 1;
+    }
+    .histogram-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .histogram-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--panel-soft);
+    }
+    .histogram-card.global {
+      border-color: var(--accent-line);
+      background:
+        linear-gradient(180deg, var(--accent-soft), transparent),
+        var(--panel-soft);
+    }
+    .histogram-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+    .histogram-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .histogram-summary span {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 8px;
+      background: var(--panel);
+    }
+    .histogram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 8px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .legend-swatch.selected { background: #64b5ff; }
+    .legend-swatch.outside { background: #415060; }
+    body[data-theme="light"] .legend-swatch.outside { background: var(--hist-outside); }
+    .legend-swatch.time { background: #7dd3fc; }
+    .histogram-charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .histogram-chart {
+      min-width: 0;
+    }
+    .histogram-chart-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+    .histogram-chart-title span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .histogram-plot {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(16px, 1fr);
+      align-items: end;
+      gap: 4px;
+      min-height: 132px;
+      padding: 12px 10px 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(to top, var(--hist-grid) 1px, transparent 1px) 0 0 / 100% 25%,
+        var(--hist-plot);
+      overflow: hidden;
+    }
+    .histogram-plot::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 21px;
+      border-bottom: 1px solid var(--hist-axis);
+    }
+    .histogram-bar-wrap {
+      position: relative;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      min-width: 0;
+      height: 100%;
+      z-index: 1;
+    }
+    .histogram-bar {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-width: 12px;
+      max-width: 42px;
+      min-height: 3px;
+      border-radius: 4px 4px 0 0;
+      background: var(--hist-outside);
+      cursor: pointer;
+      opacity: 0.82;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    .histogram-bar.selected {
+      background: linear-gradient(180deg, #9cccff 0%, #64b5ff 100%);
+      opacity: 1;
+    }
+    .histogram-bar.time {
+      background: linear-gradient(180deg, #c2f3ff 0%, #7dd3fc 100%);
+      opacity: 0.95;
+    }
+    .histogram-bar:hover,
+    .histogram-bar:focus {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+      filter: brightness(1.12);
+    }
+    .histogram-x-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .histogram-x-labels span:nth-child(2) { text-align: center; }
+    .histogram-x-labels span:nth-child(3) { text-align: right; }
+    .histogram-detail {
+      margin-top: 10px;
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      border-left: 3px solid rgba(100, 181, 255, 0.7);
+      padding-left: 8px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .legend-title { font-weight: 800; color: var(--ink); margin-right: 4px; }
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      max-height: 700px;
+      width: 100%;
+      max-width: 100%;
+      background: var(--panel);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    .matrix-table th:first-child,
+    .matrix-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--sticky-cell);
+    }
+    .matrix-table thead th:first-child { z-index: 3; }
+    th {
+      color: var(--muted);
+      background: var(--table-head);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tbody tr:hover td { background: var(--row-hover); }
+    td.best-cell {
+      background: var(--best-cell);
+      box-shadow: inset 0 0 0 1px rgba(46, 204, 113, 0.62);
+    }
+    .status-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      min-width: 166px;
+    }
+    .status-chip {
+      display: inline-flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      border-radius: 6px;
+      padding: 5px 7px;
+      color: #071014;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .status-chip .status-name { font-weight: 700; opacity: 0.9; }
+    .status-success { background: var(--success); }
+    .status-not-detected { background: var(--not-detected); }
+    .status-wrong { background: var(--wrong); color: #ffffff; }
+    .status-no-conclusion { background: var(--no-conclusion); }
+    .empty-cell {
+      color: var(--muted);
+      text-align: center;
+      min-width: 110px;
+    }
+    .metric-cell {
+      display: grid;
+      gap: 3px;
+      min-width: 104px;
+      border-radius: 6px;
+      padding: 6px 7px;
+      color: #071014;
+      font-weight: 800;
+    }
+    .metric-value { font-size: 14px; }
+    .metric-count { font-size: 11px; opacity: 0.72; }
+    .metric-low { background: #48d26f; }
+    .metric-mid { background: #d6d65a; }
+    .metric-high { background: #f6a044; }
+    .metric-very-high { background: #ef6666; color: #ffffff; }
+    .confusion-cell {
+      display: grid;
+      gap: 2px;
+      min-width: 82px;
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-weight: 800;
+    }
+    .confusion-count { font-size: 14px; }
+    .confusion-rate { font-size: 11px; opacity: 0.72; }
+    .confusion-correct { background: rgba(46, 204, 113, 0.9); color: #071014; }
+    .confusion-wrong { background: rgba(239, 83, 80, 0.92); color: #ffffff; }
+    .confusion-missed { background: rgba(245, 166, 35, 0.92); color: #071014; }
+    .confusion-none { background: rgba(154, 164, 175, 0.78); color: #071014; }
+    .confusion-zero { color: var(--muted); opacity: 0.75; }
+    .duration-grid {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+    .duration-grid > div { min-width: 0; }
+    #duration .table-wrap { max-height: 420px; }
+    .leaderboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      min-width: 0;
+    }
+    .leaderboard-block { min-width: 0; }
+    .leaderboard-block h3 { margin: 0 0 10px; font-size: 14px; }
+    .compact-matrix { min-width: 680px; }
+    .compact-matrix th,
+    .compact-matrix td { padding: 7px 8px; }
+    .compact-matrix .metric-cell {
+      min-width: 86px;
+      padding: 5px 6px;
+    }
+    .compact-matrix .metric-value { font-size: 13px; }
+    .compact-matrix .metric-count { font-size: 10px; }
+    .key-metrics-content {
+      display: grid;
+      gap: 18px;
+    }
+    .key-model-title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .key-scope-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .key-scope {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-soft);
+      padding: 14px;
+      min-width: 0;
+    }
+    .key-scope h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+    .key-count {
+      display: grid;
+      gap: 2px;
+      min-width: 110px;
+      border-radius: 6px;
+      padding: 6px 8px;
+      color: #071014;
+      font-weight: 800;
+    }
+    .key-count strong { font-size: 15px; }
+    .key-count span { font-size: 11px; opacity: 0.76; }
+    .key-tp, .key-tn { background: rgba(46, 204, 113, 0.9); }
+    .key-fp { background: rgba(239, 83, 80, 0.92); color: #ffffff; }
+    .key-fn { background: rgba(245, 166, 35, 0.92); }
+    .formula-table td:nth-child(2),
+    .formula-table td:nth-child(3) {
+      white-space: normal;
+      min-width: 260px;
+    }
+    .math-formula {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      color: var(--ink);
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.25;
+      white-space: normal;
+    }
+    .math-frac {
+      display: inline-grid;
+      grid-template-rows: auto auto;
+      align-items: center;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.12;
+    }
+    .math-frac .math-num {
+      border-bottom: 1px solid currentColor;
+      padding: 0 7px 3px;
+    }
+    .math-frac .math-den {
+      padding: 3px 7px 0;
+    }
+    .math-result {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .filter {
+      width: min(520px, 100%);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="model-picker" id="model-picker">
+    <button class="model-picker-toggle" id="model-picker-toggle" type="button">Select models</button>
+    <div class="model-picker-menu" id="model-picker-menu">
+      <label class="model-picker-control">Sort models
+        <select id="model-sort-mode">
+          <option value="success">Success rate</option>
+          <option value="totalParams">Total parameters</option>
+          <option value="activeParams">Active parameters</option>
+          <option value="name">Name</option>
+        </select>
+      </label>
+      <div class="model-picker-actions">
+        <button type="button" id="select-all-models">Select all</button>
+        <button type="button" id="clear-models">Clear</button>
+        <button type="button" data-param-preset="small">Active &lt; 1B</button>
+        <button type="button" data-param-preset="medium">Active 1-10B</button>
+        <button type="button" data-param-preset="large">Active &gt;= 10B</button>
+        <button type="button" data-param-preset="unknown">Unknown params</button>
+      </div>
+      <div id="model-options"></div>
+    </div>
+  </div>
+  <header>
+    <div class="header-top">
+      <h1>General Benchmark Dashboard</h1>
+      <button class="theme-toggle" id="theme-toggle" type="button">Light</button>
+    </div>
+    <div class="meta" id="selection-summary">Global view across selected models, prompt variants, batches, and attack runs.</div>
+  </header>
+  <main>
+    <section class="panel category-filter">
+      <div class="category-filter-header">
+        <div>
+          <h2>Run Categories</h2>
+          <div class="section-note">Selected categories filter every dashboard view before model and batch selections are applied.</div>
+        </div>
+        <div class="category-filter-actions">
+          <button type="button" id="select-all-categories">Select all</button>
+          <button type="button" id="clear-categories">Clear</button>
+        </div>
+      </div>
+      <div class="category-options" id="category-options"></div>
+    </section>
+    <nav class="tabs" aria-label="Dashboard views">
+      <button class="active" type="button" data-tab="overview">Overview</button>
+      <button type="button" data-tab="key-metrics">Key metrics</button>
+      <button type="button" data-tab="models">Models</button>
+      <button type="button" data-tab="variants">Prompt Variants</button>
+      <button type="button" data-tab="attacks">Attacks</button>
+      <button type="button" data-tab="categories">Categories</button>
+      <button type="button" data-tab="confusions">Confusions</button>
+      <button type="button" data-tab="duration">Duration</button>
+      <button type="button" data-tab="tokens">Tokens / Cost</button>
+      <button type="button" data-tab="long-runs">Long Runs</button>
+      <button type="button" data-tab="batches">Batches</button>
+      <button type="button" data-tab="matrix">Matrix</button>
+    </nav>
+    <section id="overview" class="tab-panel active">
+      <div id="overview-cards"></div>
+      <section class="panel">
+        <h2>Dashboard Status Definitions</h2>
+        <div class="section-note">These status labels are used by every dashboard view except Key metrics. Key metrics uses separate detection TP/FN/FP/TN rules and treats a wrong attack label on an attacked PCAP as a detection true positive.</div>
+        <div class="table-wrap">
+          <table class="compact-matrix">
+            <thead>
+              <tr><th>Status</th><th>Meaning outside Key metrics</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>SUCCESS</strong></td><td>The final answer exactly matches the configured expected answer: the correct <code>Attack X detected</code>, or <code>No attack detected</code> for a PCAP with no attack.</td></tr>
+              <tr><td><strong>NOT DETECTED</strong></td><td>The final answer is <code>No attack detected</code> while the configured expected answer is an attack.</td></tr>
+              <tr><td><strong>WRONG</strong></td><td>The final answer is an <code>Attack X detected</code> label, but it does not exactly match the configured expected answer. This includes wrong attack type and attack reported on a no-attack PCAP.</td></tr>
+              <tr><td><strong>NO CONCLUSION</strong></td><td>The run did not produce one of the strict accepted final answers, so it is kept separate from success, missed detection, and wrong-label counts.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel"><h2>Model Ranking</h2><div id="overview-model-ranking"></div></section>
+    </section>
+    <section id="key-metrics" class="tab-panel">
+      <div class="key-metrics-content" id="key-metrics-content"></div>
+    </section>
+    <section id="models" class="tab-panel">
+      <section class="panel">
+        <h2>Model x Prompt Variant Matrix</h2>
+        <div class="section-note">Each cell shows status rates within the selected model and prompt variant. The highlighted cell is the winning prompt for that model using success rate, then fewer not-detected, wrong, and no-conclusion outcomes.</div>
+        <div id="models-legend"></div>
+        <div id="model-prompt-matrix"></div>
+        <div class="calc-note">Calculation: status count / investigations in the model-prompt cell. Tie-break: higher success rate, then lower not detected, lower wrong, lower no conclusion.</div>
+      </section>
+      <section class="panel"><h2>Selected Model Totals</h2><div id="model-totals"></div><div class="calc-note">Calculation: all investigations for each selected model across prompt variants, reasoning modes, batches, and configured attack runs.</div></section>
+    </section>
+    <section id="variants" class="tab-panel">
+      <section class="panel">
+        <h2>Prompt Variant Totals</h2>
+        <div class="section-note">Aggregated across selected models and sorted by success rate with deterministic tie-breaks.</div>
+        <div id="variants-legend"></div>
+        <div id="prompt-variant-totals"></div>
+        <div class="calc-note">Calculation: all selected-model investigations for each prompt variant. Sorting uses higher success rate, then lower not detected, lower wrong, lower no conclusion.</div>
+      </section>
+    </section>
+    <section id="attacks" class="tab-panel">
+      <section class="panel">
+        <h2>Attack Totals</h2>
+        <div class="section-note">All selected models combined, sorted by success rate with deterministic tie-breaks.</div>
+        <div id="attacks-legend"></div>
+        <div id="attack-totals"></div>
+        <div class="calc-note">Calculation: all selected-model investigations grouped by configured run and expected attack. Sorting uses higher success rate, then lower not detected, lower wrong, lower no conclusion.</div>
+      </section>
+      <section class="panel">
+        <h2>Model x Attack Matrix</h2>
+        <div id="model-attack-matrix"></div>
+        <div class="calc-note">Calculation: status count / investigations for the selected model and attack. Highlight marks the winning attack cell for each model row by the dashboard tie-break rule.</div>
+      </section>
+      <section class="panel">
+        <h2>Prompt Variant x Attack Matrix</h2>
+        <div id="prompt-attack-matrix"></div>
+        <div class="calc-note">Calculation: status count / investigations for the selected prompt variant and attack. Highlight marks the winning attack cell for each prompt row by the dashboard tie-break rule.</div>
+      </section>
+    </section>
+    <section id="categories" class="tab-panel">
+      <section class="panel">
+        <h2>Category Comparison</h2>
+        <div class="section-note">Compares selected run categories after the current model and batch filters. The first table uses the dashboard's standard tie-break rule.</div>
+        <div id="category-comparison"></div>
+      </section>
+    </section>
+    <section id="confusions" class="tab-panel">
+      <section class="panel">
+        <h2>Attack Confusion Matrix</h2>
+        <div class="section-note">Rows are ground-truth attacks. Columns are strict final model outputs. Wrong predictions are counted on the ground-truth row and the predicted-attack column.</div>
+        <div id="confusion-matrix"></div>
+        <div class="calc-note">Calculation: each cell is count and row percentage for selected investigations with the same expected attack and predicted output. `No attack detected` and `No conclusion` are explicit prediction columns.</div>
+      </section>
+      <section class="panel">
+        <h2>Wrong Attack Pair Leaderboard</h2>
+        <div class="section-note">Only attack-to-attack mistakes are shown here. Missed detections and no conclusions are excluded from this pair list because they are not confused with another attack label.</div>
+        <div id="confusion-pairs"></div>
+        <div class="calc-note">Calculation: selected investigations where expected attack differs from predicted Attack X. Sorted by count, then pair rate.</div>
+      </section>
+    </section>
+    <section id="duration" class="tab-panel">
+      <section class="panel">
+        <h2>Duration Filters</h2>
+        <div class="section-note">These controls affect only request/time calculations. Accuracy, attack totals, and confusion scores remain unchanged.</div>
+        <div class="duration-controls">
+          <label class="check-row"><input id="duration-exclude-no-conclusion" type="checkbox" checked> Exclude no-conclusion investigations from duration averages</label>
+          <label>Minimum model calls <input id="duration-min-calls" type="number" min="0" step="1"></label>
+          <input id="duration-min-slider" type="range" min="0" step="1">
+          <label>Maximum model calls <input id="duration-max-calls" type="number" min="0" step="1"></label>
+          <input id="duration-max-slider" type="range" min="0" step="1">
+        </div>
+        <div class="calc-note" id="duration-filter-summary"></div>
+      </section>
+      <section class="panel">
+        <h2>Model Call And Time Histograms</h2>
+        <div class="section-note">Histograms use all selected-model investigations and do not remove rows hidden by the duration filter.</div>
+        <div id="duration-histograms"></div>
+      </section>
+      <section class="panel">
+        <h2>Number Of Calls</h2>
+        <div class="section-note">Average OpenCode model calls per investigation. Matrices and leaderboards are sorted from lowest to highest consumption.</div>
+        <div class="duration-grid">
+          <div><h2>Model x Prompt Variant</h2><div id="duration-calls-model-prompt"></div></div>
+          <div><h2>Model x Attack</h2><div id="duration-calls-model-attack"></div></div>
+          <div><h2>Global Leaderboards</h2><div id="duration-calls-podium"></div></div>
+        </div>
+        <div class="calc-note">Calculation: average modelCallCount recovered from session artifacts for the selected investigations in each cell or leaderboard group.</div>
+      </section>
+      <section class="panel">
+        <h2>Estimated Investigation Time</h2>
+        <div class="section-note">Average estimated processing seconds per investigation, derived from batch seconds per vLLM request and task model-call count.</div>
+        <div class="duration-grid">
+          <div><h2>Model x Prompt Variant</h2><div id="duration-time-model-prompt"></div></div>
+          <div><h2>Model x Attack</h2><div id="duration-time-model-attack"></div></div>
+          <div><h2>Global Leaderboards</h2><div id="duration-time-podium"></div></div>
+        </div>
+        <div class="calc-note">Calculation: average estimatedProcessingSeconds, where estimatedProcessingSeconds = modelCallCount * batchAverageSecondsPerModelRequest.</div>
+      </section>
+    </section>
+    <section id="tokens" class="tab-panel">
+      <section class="panel">
+        <h2>Token And Cost Controls</h2>
+        <div class="section-note">For Google, OpenAI, and Anthropic, token counts and cost use OpenCode session totals when present. Other providers use OpenCode step tokens. A pricing preset applies to every selected investigation, so select the matching model before estimating its cost.</div>
+        <label class="model-picker-control">Pricing preset
+          <select id="pricing-preset-select">
+            <option value="">Manual / custom pricing</option>
+          </select>
+        </label>
+        <div class="cost-controls">
+          <label>Input $ / 1M tokens <input id="cost-input" type="number" min="0" step="0.0001" value="0"></label>
+          <label>Cache hit $ / 1M tokens <input id="cost-cache-read" type="number" min="0" step="0.0001" value="0"></label>
+          <label>Cache write $ / 1M tokens <input id="cost-cache-write" type="number" min="0" step="0.0001" value="0"></label>
+          <label>Output $ / 1M tokens <input id="cost-output" type="number" min="0" step="0.0001" value="0"></label>
+        </div>
+        <div class="calc-note" id="pricing-preset-note"></div>
+        <div id="token-cost-cards"></div>
+        <div class="calc-note">Calculation: commercial rows prefer OpenCode `info.tokens` and `info.cost`. If OpenCode reports zero reasoning tokens but the export contains reasoning blocks, output tokens are split with a text-derived reasoning share while preserving the OpenCode total and cost. Non-commercial rows use step-finish token records; manual output pricing applies to output + reasoning tokens.</div>
+      </section>
+      <section class="panel">
+        <h2>Token Averages By Model</h2>
+        <div id="token-model-table"></div>
+        <div class="calc-note">Calculation: exact token fields averaged across tokenized investigations for each selected model.</div>
+      </section>
+      <section class="panel">
+        <h2>Token Averages By Prompt Variant</h2>
+        <div id="token-prompt-table"></div>
+        <div class="calc-note">Calculation: exact token fields averaged across selected models for each prompt variant.</div>
+      </section>
+      <section class="panel">
+        <h2>Batch Token Totals</h2>
+        <div id="token-batch-table"></div>
+        <div class="calc-note">Calculation: one row per selected batch, summing exact investigation token counts from that batch.</div>
+      </section>
+    </section>
+    <section id="long-runs" class="tab-panel">
+      <section class="panel">
+        <h2>High-Call And Excluded Investigations</h2>
+        <div class="section-note">Rows shown here are excluded from duration averages by unavailable timing, no-conclusion filtering, or the selected model-call range.</div>
+        <div id="long-run-summary"></div>
+        <div id="long-run-table"></div>
+        <div class="calc-note">Calculation: selected-model investigations where durationMetricsExcluded is true, scoreStatus is NO CONCLUSION while that checkbox is enabled, or modelCallCount is outside the selected call range.</div>
+      </section>
+      <section class="panel">
+        <h2>Excluded Model x Attack Calls</h2>
+        <div id="long-run-model-attack"></div>
+        <div class="calc-note">Calculation: average modelCallCount for excluded investigations grouped by model and ground-truth attack.</div>
+      </section>
+    </section>
+    <section id="batches" class="tab-panel">
+      <section class="panel"><h2>Batches</h2><div id="batch-table"></div><div class="calc-note">Calculation: one row per benchmark batch. Average seconds/request = batch wall-clock seconds / total model calls.</div></section>
+    </section>
+    <section id="matrix" class="tab-panel">
+      <section class="panel">
+        <h2>Matrix</h2>
+        <input class="filter" id="matrix-filter" type="search" placeholder="Filter by model, variant, reasoning mode, run, status...">
+        <div id="investigation-matrix"></div>
+        <div class="calc-note">Calculation: one row per completed run artifact after selected-model filtering.</div>
+      </section>
+    </section>
+  </main>
+  <script id="dashboard-data" type="application/json">__DATA__</script>
+  <script>
+    const rawData = JSON.parse(document.getElementById('dashboard-data').textContent);
+    const investigations = rawData.investigations || [];
+    const batches = rawData.batches || [];
+    const modelMetadata = rawData.modelMetadata?.models || {};
+    const pricingPresets = rawData.pricingPresets?.presets || [];
+    const runCategories = rawData.runCategories || [{ id: 'unlabeled', label: 'Unlabeled' }];
+    const expectedScope = rawData.expectedScope || { runIds: [], promptVariants: [], runs: [], categories: [] };
+    const statuses = ['SUCCESS', 'NOT DETECTED', 'WRONG', 'NO CONCLUSION'];
+    const promptOrder = ['P0_signature', 'P1_observables', 'P2_differential', 'P3_workflow', 'P4_evidence_policy', 'P5_full'];
+    let selectedCategoryIds = new Set(runCategories.map((category) => category.id));
+    let selectedBatchKeys = new Set();
+    let expandedModelKeys = new Set();
+    let modelSortMode = 'success';
+    const allModelCallValues = investigations.map((row) => numberValue(row.modelCallCount)).filter((value) => Number.isFinite(value));
+    const maxObservedModelCalls = allModelCallValues.length ? Math.max(...allModelCallValues) : 0;
+    let durationMinCalls = 0;
+    let durationMaxCalls = maxObservedModelCalls;
+    let durationExcludeNoConclusion = true;
+    function applyTheme(theme) {
+      const normalized = theme === 'light' ? 'light' : 'dark';
+      document.body.dataset.theme = normalized;
+      localStorage.setItem('benchmark-dashboard-theme', normalized);
+      const button = document.getElementById('theme-toggle');
+      if (button) button.textContent = normalized === 'light' ? 'Dark' : 'Light';
+    }
+    applyTheme(localStorage.getItem('benchmark-dashboard-theme') || 'dark');
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+    function numberValue(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    function optionalNumber(value) {
+      if (value === null || value === undefined) return null;
+      const normalized = typeof value === 'string' ? value.trim() : value;
+      if (normalized === '') return null;
+      const parsed = Number(normalized);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    function pct(value, total) {
+      return total ? `${(value / total * 100).toFixed(1)}%` : '0.0%';
+    }
+    function modelKey(row) {
+      return row.modelRef || (row.provider ? `${row.provider}/${row.model}` : row.model);
+    }
+    function batchKey(row) {
+      return row.batchDirectory || `${modelKey(row)}|${row.timestamp || ''}`;
+    }
+    function rowCategoryIds(row) {
+      return String(row.runCategoryIds || 'unlabeled').split(',').map((item) => item.trim()).filter(Boolean);
+    }
+    function rowMatchesSelectedCategories(row) {
+      const ids = rowCategoryIds(row);
+      return ids.some((id) => selectedCategoryIds.has(id));
+    }
+    function categoryFilteredInvestigations() {
+      return investigations.filter(rowMatchesSelectedCategories);
+    }
+    function selectedModelCount(rows) {
+      return new Set(rows.map(modelKey)).size;
+    }
+    function selectableBatchKeys() {
+      return [...new Set(categoryFilteredInvestigations().map(batchKey).filter(Boolean))];
+    }
+    function investigationRowsForBatch(key) {
+      return categoryFilteredInvestigations().filter((row) => batchKey(row) === key);
+    }
+    function batchRowsForModel(modelRef) {
+      return batches.filter((row) => modelKey(row) === modelRef);
+    }
+    function batchKeysForModel(modelRef) {
+      return [...new Set(categoryFilteredInvestigations().filter((row) => modelKey(row) === modelRef).map(batchKey))];
+    }
+    function uniqueValues(values) {
+      return [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))];
+    }
+    function batchModeLabel(batch) {
+      const opencodeVariant = String(batch.opencodeVariant || '').trim();
+      const reasoningMode = String(batch.reasoningMode || batch.reasoningModes || '').trim();
+      const opencodeThinking = String(batch.opencodeThinking || '').trim().toLowerCase();
+      const parts = [];
+      if (opencodeVariant) parts.push(`opencode ${opencodeVariant}`);
+      if (reasoningMode && reasoningMode !== opencodeVariant) parts.push(reasoningMode);
+      if (!reasoningMode && opencodeThinking === 'true') parts.push('thinking');
+      return parts.length ? parts.join(' · ') : 'default mode';
+    }
+    function batchDisplayLabel(batch) {
+      const name = batch.batchName || String(batch.batchDirectory || '').split('/').filter(Boolean).pop() || batch.timestamp || 'unknown batch';
+      return `${name} · ${batchModeLabel(batch)}`;
+    }
+    function rowForBatchKey(key, fallbackRows = []) {
+      return batches.find((batch) => batchKey(batch) === key)
+        || fallbackRows.find((row) => batchKey(row) === key)
+        || null;
+    }
+    function batchConfigLabelsForRows(rows) {
+      const byKey = new Map();
+      for (const row of rows) {
+        const key = batchKey(row);
+        if (key && !byKey.has(key)) byKey.set(key, rowForBatchKey(key, rows) || row);
+      }
+      return uniqueValues([...byKey.values()].map(batchModeLabel));
+    }
+    function compactConfigLabel(labels) {
+      if (!labels.length) return '';
+      if (labels.length <= 3) return labels.join(' / ');
+      return `${labels.length} configs`;
+    }
+    function paramValue(modelRef, field) {
+      const raw = modelMetadata?.[modelRef]?.[field];
+      if (raw === null || raw === undefined || raw === '') return null;
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : null;
+    }
+    function formatParamsB(value) {
+      if (!Number.isFinite(value)) return null;
+      if (value >= 100) return value.toFixed(0);
+      if (value >= 10) return value.toFixed(1).replace(/\.0$/, '');
+      return value.toFixed(2).replace(/0$/, '').replace(/\.0$/, '');
+    }
+    function modelParamText(modelRef) {
+      const total = formatParamsB(paramValue(modelRef, 'totalParamsB'));
+      const active = formatParamsB(paramValue(modelRef, 'activeParamsB'));
+      if (total && active) return `${total}B/${active}B`;
+      if (total) return `${total}B total`;
+      if (active) return `${active}B active`;
+      return 'params unknown';
+    }
+    function modelDisplayName(modelRef, rows = null) {
+      const name = String(modelRef || '');
+      const params = modelParamText(name);
+      const base = params === 'params unknown' ? name : `${name} (${params})`;
+      const configLabel = rows ? compactConfigLabel(batchConfigLabelsForRows(rows)) : '';
+      return configLabel ? `${base} [${configLabel}]` : base;
+    }
+    function modelDisplayHtml(modelRef, rows = null) {
+      const labels = rows ? batchConfigLabelsForRows(rows) : [];
+      const modeLabel = compactConfigLabel(labels);
+      return `${escapeHtml(modelRef)}<br><span class="param-label">${escapeHtml(modelParamText(modelRef))}</span>${modeLabel ? `<span class="mode-label">${escapeHtml(modeLabel)}</span>` : ''}`;
+    }
+    function compareModelsBySort(left, right) {
+      if (modelSortMode === 'totalParams') {
+        return (paramValue(right.modelRef, 'totalParamsB') ?? -1) - (paramValue(left.modelRef, 'totalParamsB') ?? -1)
+          || compareSummaryItems(left, right);
+      }
+      if (modelSortMode === 'activeParams') {
+        return (paramValue(right.modelRef, 'activeParamsB') ?? -1) - (paramValue(left.modelRef, 'activeParamsB') ?? -1)
+          || compareSummaryItems(left, right);
+      }
+      if (modelSortMode === 'name') {
+        return left.modelRef.localeCompare(right.modelRef);
+      }
+      return compareSummaryItems(left, right);
+    }
+    function groupBy(rows, keyFn) {
+      const groups = new Map();
+      for (const row of rows) {
+        const key = keyFn(row);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(row);
+      }
+      return groups;
+    }
+    function summarize(rows) {
+      const counts = Object.fromEntries(statuses.map((status) => [status, 0]));
+      for (const row of rows) {
+        if (counts[row.scoreStatus] !== undefined) counts[row.scoreStatus] += 1;
+      }
+      const total = rows.length;
+      return {
+        total,
+        counts,
+        rates: Object.fromEntries(statuses.map((status) => [status, total ? counts[status] / total * 100 : 0])),
+      };
+    }
+    function compareSummaries(left, right) {
+      return (right.rates.SUCCESS - left.rates.SUCCESS)
+        || (left.rates['NOT DETECTED'] - right.rates['NOT DETECTED'])
+        || (left.rates.WRONG - right.rates.WRONG)
+        || (left.rates['NO CONCLUSION'] - right.rates['NO CONCLUSION'])
+        || (right.total - left.total);
+    }
+    function compareSummaryItems(left, right) {
+      return compareSummaries(left.summary, right.summary) || left.label.localeCompare(right.label);
+    }
+    function bestSummary(summaries) {
+      const candidates = summaries.filter((summary) => summary.total);
+      return candidates.length ? [...candidates].sort(compareSummaries)[0] : null;
+    }
+    function isWinningSummary(summary, best) {
+      return Boolean(summary.total && best && compareSummaries(summary, best) === 0);
+    }
+    function sortedStatusGroups(rows, groupFn, labelFn) {
+      return [...groupBy(rows, groupFn).entries()]
+        .map(([key, items]) => ({
+          key,
+          label: String(labelFn ? labelFn(key, items) : key),
+          items,
+          summary: summarize(items),
+        }))
+        .sort(compareSummaryItems);
+    }
+    function rateClass(rate) {
+      if (rate >= 80) return 'score-green';
+      if (rate >= 60) return 'score-yellow';
+      if (rate >= 40) return 'score-orange';
+      return 'score-red';
+    }
+    function statusClass(status) {
+      return `status-${status.toLowerCase().replaceAll(' ', '-')}`;
+    }
+    function statusLabel(status) {
+      return status.toLowerCase();
+    }
+    function statusLegend() {
+      return `<div class="legend"><span class="legend-title">Legend</span>${statuses.map((status) =>
+        `<span class="status-chip ${statusClass(status)}"><span class="status-name">${escapeHtml(statusLabel(status))}</span><strong>${escapeHtml(status)}</strong></span>`
+      ).join('')}</div>`;
+    }
+    function statusStack(summary) {
+      if (!summary.total) return '<div class="empty-cell">No data</div>';
+      const ordered = statuses
+        .map((status, index) => ({ status, index, rate: summary.rates[status], count: summary.counts[status] }))
+        .sort((a, b) => b.rate - a.rate || a.index - b.index);
+      return `<div class="status-stack">${ordered.map((item) =>
+        `<span class="status-chip ${statusClass(item.status)}"><span class="status-name">${escapeHtml(statusLabel(item.status))}</span><strong>${item.rate.toFixed(1)}%</strong></span>`
+      ).join('')}</div>`;
+    }
+    function table(headers, rows, options = {}) {
+      const className = options.className ? ` ${options.className}` : '';
+      const head = headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('');
+      const body = rows.map((row) =>
+        `<tr>${row.map((cell) => cell && cell.raw ? `<td${cell.className ? ` class="${cell.className}"` : ''}>${cell.raw}</td>` : `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`
+      ).join('');
+      return `<div class="table-wrap"><table class="${className.trim()}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+    function presentPrompts(rows) {
+      const found = [...new Set(rows.map((row) => row.promptVariant).filter(Boolean))];
+      return promptOrder.filter((prompt) => found.includes(prompt)).concat(found.filter((prompt) => !promptOrder.includes(prompt)).sort());
+    }
+    function presentAttacks(rows) {
+      const groups = [...groupBy(rows, (row) => `${row.runId}|${row.expectedAttack}`).keys()];
+      return groups.sort((a, b) => {
+        const runA = Number(a.split('|')[0].replace('run', ''));
+        const runB = Number(b.split('|')[0].replace('run', ''));
+        return runA - runB;
+      });
+    }
+    function modelSummaries(rows = categoryFilteredInvestigations()) {
+      return [...groupBy(rows, modelKey).entries()].map(([key, items]) => {
+        const summary = summarize(items);
+        const first = items[0] || {};
+        return {
+          key,
+          label: String(first.modelRef || key || ''),
+          provider: first.provider || '',
+          model: first.model || key,
+          modelRef: first.modelRef || key,
+          items,
+          summary,
+          requests: items.reduce((total, row) => total + numberValue(row.modelCallCount), 0),
+          averageRequests: items.length ? items.reduce((total, row) => total + numberValue(row.modelCallCount), 0) / items.length : 0,
+        };
+      }).sort(compareModelsBySort);
+    }
+    function selectedRows() {
+      return categoryFilteredInvestigations().filter((row) => selectedBatchKeys.has(batchKey(row)));
+    }
+    function selectedBatches() {
+      return batches.filter((row) => selectedBatchKeys.has(batchKey(row)) && investigationRowsForBatch(batchKey(row)).length);
+    }
+    function durationExcludedByMetadata(row) {
+      return String(row.durationMetricsExcluded || '').toLowerCase() === 'true';
+    }
+    function durationIncludedRows(rows) {
+      return rows.filter((row) => {
+        const calls = numberValue(row.modelCallCount);
+        if (durationExcludedByMetadata(row)) return false;
+        if (durationExcludeNoConclusion && row.scoreStatus === 'NO CONCLUSION') return false;
+        if (calls < durationMinCalls || calls > durationMaxCalls) return false;
+        return true;
+      });
+    }
+    function durationExcludedRows(rows) {
+      return rows.filter((row) => !durationIncludedRows([row]).length);
+    }
+    function batchAverageSecondsPerRequest(batchRows) {
+      const totalRequests = batchRows.reduce((total, row) => total + numberValue(row.totalModelCallCount), 0);
+      const seconds = batchRows.map((row) => optionalNumber(row.batchDurationSeconds)).filter((value) => value !== null);
+      const totalSeconds = seconds.reduce((total, value) => total + value, 0);
+      return totalRequests && seconds.length ? totalSeconds / totalRequests : null;
+    }
+    function estimatedDurationRows(rows, batchRows) {
+      const secondsPerRequest = batchAverageSecondsPerRequest(batchRows);
+      return rows.map((row) => ({
+        ...row,
+        filteredEstimatedProcessingSeconds: secondsPerRequest === null ? 'NA' : numberValue(row.modelCallCount) * secondsPerRequest,
+      }));
+    }
+    function renderCards(rows, batchRows, durationRows) {
+      const summary = summarize(rows);
+      const totalRequests = batchRows.reduce((total, row) => total + numberValue(row.totalModelCallCount), 0);
+      const seconds = batchRows.map((row) => optionalNumber(row.batchDurationSeconds)).filter((value) => value !== null);
+      const totalSeconds = seconds.reduce((total, value) => total + value, 0);
+      const avgSecondsRequest = totalRequests && seconds.length ? totalSeconds / totalRequests : null;
+      const avgRequestsInvestigation = durationRows.length ? durationRows.reduce((total, row) => total + numberValue(row.modelCallCount), 0) / durationRows.length : 0;
+      const estimatedSeconds = avgSecondsRequest === null ? null : avgSecondsRequest * avgRequestsInvestigation;
+      const cards = [
+        ['Selected models', String(selectedModelCount(rows)), 'Distinct models represented by the checked batch selections.'],
+        ['Batches', String(batchRows.length), 'Selected benchmark batch folders.'],
+        ['Investigations', String(rows.length), 'Selected run artifacts after model and batch filtering.'],
+        ['Success rate', `${summary.rates.SUCCESS.toFixed(1)}%`, 'SUCCESS investigations / selected investigations.'],
+        ['vLLM requests', String(totalRequests), 'Sum of totalModelCallCount across selected batches.'],
+        ['Avg seconds/request', avgSecondsRequest === null ? 'NA' : avgSecondsRequest.toFixed(3), 'Selected batch wall-clock seconds / selected vLLM requests.'],
+        ['Avg requests/investigation', avgRequestsInvestigation.toFixed(3), 'Average modelCallCount after duration-only filters.'],
+        ['Est. seconds/investigation', estimatedSeconds === null ? 'NA' : estimatedSeconds.toFixed(3), 'Avg seconds/request multiplied by filtered avg requests/investigation.'],
+      ];
+      return `<div class="cards">${cards.map(([label, value, calculation]) =>
+        `<div class="card"><div class="card-label">${escapeHtml(label)}</div><div class="card-value">${escapeHtml(value)}</div><div class="card-calc">${escapeHtml(calculation)}</div></div>`
+      ).join('')}</div>`;
+    }
+    function tokenValue(row, field) {
+      const map = {
+        input: 'inputTokenCount',
+        output: 'outputTokenCount',
+        reasoning: 'reasoningTokenCount',
+        cacheRead: 'cacheReadTokenCount',
+        providerCacheRead: 'providerCacheReadTokenCount',
+        cacheWrite: 'cacheWriteTokenCount',
+        total: 'totalTokenCount',
+      };
+      return numberValue(row[map[field] || field]);
+    }
+    function tokenizedRows(rows) {
+      return rows.filter((row) => row.tokenCountSource && numberValue(row.totalTokenCount) > 0);
+    }
+    function rowTokens(row) {
+      return {
+        input: tokenValue(row, 'input'),
+        output: tokenValue(row, 'output'),
+        reasoning: tokenValue(row, 'reasoning'),
+        cacheRead: tokenValue(row, 'cacheRead'),
+        providerCacheRead: tokenValue(row, 'providerCacheRead'),
+        cacheWrite: tokenValue(row, 'cacheWrite'),
+        total: tokenValue(row, 'total'),
+      };
+    }
+    function hasOpenCodeCost(row) {
+      return row.tokenCostSource === 'opencode_session_info'
+        && String(row.openCodeCostUsd || '').trim() !== '';
+    }
+    function manualPricingConfigured(rates) {
+      return Object.values(rates).some((rate) => Number.isFinite(rate) && rate > 0);
+    }
+    function tokenCostSourceLabel(openCodeCostCount, count, hasManualPricing) {
+      if (!count) return 'No tokenized rows';
+      if (openCodeCostCount === count) return 'OpenCode actual cost';
+      if (hasManualPricing) {
+        if (openCodeCostCount === 0) return 'Manual pricing';
+        return `${openCodeCostCount} OpenCode / ${count - openCodeCostCount} manual`;
+      }
+      if (openCodeCostCount === 0) return 'Pricing not selected';
+      return `${openCodeCostCount} OpenCode / ${count - openCodeCostCount} unpriced`;
+    }
+    function tokenCost(tokens, rates) {
+      return (
+        (tokens.input || 0) * rates.input
+        + (tokens.cacheRead || 0) * rates.cacheRead
+        + (tokens.cacheWrite || 0) * rates.cacheWrite
+        + ((tokens.output || 0) + (tokens.reasoning || 0)) * rates.output
+      ) / 1_000_000;
+    }
+    function rowTokenCost(row, rates) {
+      if (hasOpenCodeCost(row)) return numberValue(row.openCodeCostUsd);
+      if (!manualPricingConfigured(rates)) return null;
+      return tokenCost(rowTokens(row), rates);
+    }
+    function aggregateTokens(rows, rates = costRates()) {
+      const tokenRows = tokenizedRows(rows);
+      const totals = { input: 0, output: 0, reasoning: 0, cacheRead: 0, providerCacheRead: 0, cacheWrite: 0, total: 0 };
+      let totalCost = 0;
+      let openCodeCostCount = 0;
+      let pricedCount = 0;
+      for (const row of tokenRows) {
+        const tokens = rowTokens(row);
+        for (const field of Object.keys(totals)) totals[field] += tokens[field];
+        const cost = rowTokenCost(row, rates);
+        if (Number.isFinite(cost)) {
+          totalCost += cost;
+          pricedCount += 1;
+        }
+        if (hasOpenCodeCost(row)) openCodeCostCount += 1;
+      }
+      return { count: tokenRows.length, totals, totalCost, openCodeCostCount, pricedCount };
+    }
+    function averageTokens(aggregate) {
+      const avg = { input: 0, output: 0, reasoning: 0, cacheRead: 0, providerCacheRead: 0, cacheWrite: 0, total: 0 };
+      if (!aggregate.count) return avg;
+      for (const field of Object.keys(avg)) avg[field] = aggregate.totals[field] / aggregate.count;
+      return avg;
+    }
+    function costRates() {
+      return {
+        input: numberValue(document.getElementById('cost-input')?.value),
+        output: numberValue(document.getElementById('cost-output')?.value),
+        cacheRead: numberValue(document.getElementById('cost-cache-read')?.value),
+        cacheWrite: numberValue(document.getElementById('cost-cache-write')?.value),
+      };
+    }
+    function setCostRates(rates) {
+      document.getElementById('cost-input').value = String(rates.input ?? 0);
+      document.getElementById('cost-cache-read').value = String(rates.cacheRead ?? 0);
+      document.getElementById('cost-cache-write').value = String(rates.cacheWrite ?? 0);
+      document.getElementById('cost-output').value = String(rates.output ?? 0);
+    }
+    function renderPricingPresetOptions() {
+      const select = document.getElementById('pricing-preset-select');
+      const groups = groupBy(pricingPresets, (preset) => preset.group || 'Other');
+      let html = '<option value="">Manual / custom pricing</option>';
+      for (const [group, presets] of [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+        html += `<optgroup label="${escapeHtml(group)}">`;
+        for (const preset of presets) {
+          html += `<option value="${escapeHtml(preset.id)}">${escapeHtml(preset.label)}</option>`;
+        }
+        html += '</optgroup>';
+      }
+      select.innerHTML = html;
+    }
+    function applyPricingPreset(presetId) {
+      const note = document.getElementById('pricing-preset-note');
+      const preset = pricingPresets.find((item) => item.id === presetId);
+      if (!preset) {
+        note.textContent = manualPricingConfigured(costRates())
+          ? 'Manual pricing: edit the token price fields directly.'
+          : 'No pricing selected. Choose a preset or enter at least one non-zero rate to estimate cost.';
+        updateDashboard();
+        return;
+      }
+      setCostRates(preset.rates || {});
+      note.textContent = preset.note || `${preset.label} pricing preset applied.`;
+      updateDashboard();
+    }
+    function formatTokens(value) {
+      if (!Number.isFinite(value)) return '0';
+      return Math.round(value).toLocaleString('en-US');
+    }
+    function formatMoney(value) {
+      if (!Number.isFinite(value)) return '—';
+      if (value >= 100) return `$${value.toFixed(2)}`;
+      if (value >= 1) return `$${value.toFixed(4)}`;
+      return `$${value.toFixed(6)}`;
+    }
+    function renderTokenCostCards(rows) {
+      const rates = costRates();
+      const aggregate = aggregateTokens(rows, rates);
+      const avg = averageTokens(aggregate);
+      const fullyPriced = aggregate.count > 0 && aggregate.pricedCount === aggregate.count;
+      const costPerInvestigation = fullyPriced ? aggregate.totalCost / aggregate.count : null;
+      const totalCost = fullyPriced ? aggregate.totalCost : null;
+      const outputAndReasoning = avg.output + avg.reasoning;
+      const reasoningShare = outputAndReasoning ? avg.reasoning / outputAndReasoning * 100 : 0;
+      const selectedInvestigationCount = formatTokens(aggregate.count);
+      const cards = [
+        ['Tokenized investigations', String(aggregate.count), 'Rows with exact OpenCode token usage in canonical exports.'],
+        ['Cost source', tokenCostSourceLabel(aggregate.openCodeCostCount, aggregate.count, manualPricingConfigured(rates)), 'Google, OpenAI, and Anthropic rows use OpenCode session cost when present; other rows require the manual pricing controls.'],
+        ['Avg input / investigation', formatTokens(avg.input), 'Average OpenCode input tokens. Non-commercial providers may use derived cache separation from step-finish records.'],
+        ['Avg cache hit / investigation', formatTokens(avg.cacheRead), 'OpenCode cache read tokens for commercial providers; derived repeated-prefix cache-hit tokens otherwise.'],
+        ['Avg cache write / investigation', formatTokens(avg.cacheWrite), 'OpenCode cache write tokens when reported. Use input pricing here when the provider has no separate cache-write price.'],
+        ['Avg output / investigation', formatTokens(avg.output), `Average OpenCode output tokens, plus ${formatTokens(avg.reasoning)} reasoning tokens shown separately.`],
+        ['Reasoning share', `${reasoningShare.toFixed(1)}%`, 'Reasoning tokens / (output + reasoning tokens). Reported by OpenCode when available, otherwise derived from reasoning blocks.'],
+        ['Cost / investigation', formatMoney(costPerInvestigation), 'Average of per-investigation costs, preferring OpenCode actual cost when available.'],
+        ['Cost / selected investigations', formatMoney(totalCost), `Sum of per-investigation costs across ${selectedInvestigationCount} tokenized investigations in the current selection.`],
+      ];
+      return `<div class="cards">${cards.map(([label, value, calculation]) =>
+        `<div class="card"><div class="card-label">${escapeHtml(label)}</div><div class="card-value">${escapeHtml(value)}</div><div class="card-calc">${escapeHtml(calculation)}</div></div>`
+      ).join('')}</div>`;
+    }
+    function tokenGroupRows(rows, groupFn, labelFn) {
+      const rates = costRates();
+      return [...groupBy(rows, groupFn).entries()].map(([key, items]) => {
+        const aggregate = aggregateTokens(items, rates);
+        const avg = averageTokens(aggregate);
+        const fullyPriced = aggregate.count > 0 && aggregate.pricedCount === aggregate.count;
+        const costInvestigation = fullyPriced ? aggregate.totalCost / aggregate.count : null;
+        return {
+          label: labelFn(key, items),
+          count: aggregate.count,
+          costSource: tokenCostSourceLabel(aggregate.openCodeCostCount, aggregate.count, manualPricingConfigured(rates)),
+          avg,
+          costInvestigation,
+          totalCost: fullyPriced ? aggregate.totalCost : null,
+        };
+      }).sort((left, right) => right.count - left.count || left.label.localeCompare(right.label));
+    }
+    function renderTokenGroupTable(rows, groupFn, labelFn, labelHeader) {
+      const groups = tokenGroupRows(rows, groupFn, labelFn);
+      return table(
+        [labelHeader, 'Tokenized investigations', 'Cost source', 'Avg input', 'Avg cache hit', 'Avg provider cache read', 'Avg cache write', 'Avg output', 'Reasoning tokens', 'Reasoning share', 'Avg total', 'Cost / investigation', 'Total cost'],
+        groups.map((group) => [
+          group.label,
+          String(group.count),
+          group.costSource,
+          formatTokens(group.avg.input),
+          formatTokens(group.avg.cacheRead),
+          formatTokens(group.avg.providerCacheRead),
+          formatTokens(group.avg.cacheWrite),
+          formatTokens(group.avg.output),
+          formatTokens(group.avg.reasoning),
+          `${((group.avg.output + group.avg.reasoning) ? group.avg.reasoning / (group.avg.output + group.avg.reasoning) * 100 : 0).toFixed(1)}%`,
+          formatTokens(group.avg.total),
+          formatMoney(group.costInvestigation),
+          formatMoney(group.totalCost),
+        ])
+      );
+    }
+    function renderTokenBatchTable(batchRows) {
+      const rates = costRates();
+      const headers = ['timestamp', 'model', 'tokenized investigations', 'cost source', 'input', 'cache hit', 'provider cache read', 'cache write', 'output', 'reasoning tokens', 'reasoning share', 'total', 'cost'];
+      return table(headers, batchRows.map((row) => {
+        const totals = {
+          input: numberValue(row.totalInputTokens),
+          output: numberValue(row.totalOutputTokens),
+          reasoning: numberValue(row.totalReasoningTokens),
+          cacheRead: numberValue(row.totalCacheReadTokens),
+          providerCacheRead: numberValue(row.totalProviderCacheReadTokens),
+          cacheWrite: numberValue(row.totalCacheWriteTokens),
+          total: numberValue(row.totalTokens),
+        };
+        const hasBatchOpenCodeCost = String(row.totalOpenCodeCostUsd || '').trim() !== '';
+        const cost = hasBatchOpenCodeCost
+          ? numberValue(row.totalOpenCodeCostUsd)
+          : (manualPricingConfigured(rates) ? tokenCost(totals, rates) : null);
+        return [
+          row.timestamp,
+          modelDisplayName(row.modelRef, [row]),
+          row.tokenizedInvestigationCount || '0',
+          hasBatchOpenCodeCost
+            ? 'OpenCode actual cost'
+            : (manualPricingConfigured(rates) ? 'Manual pricing' : 'Pricing not selected'),
+          formatTokens(totals.input),
+          formatTokens(totals.cacheRead),
+          formatTokens(totals.providerCacheRead),
+          formatTokens(totals.cacheWrite),
+          formatTokens(totals.output),
+          formatTokens(totals.reasoning),
+          `${((totals.output + totals.reasoning) ? totals.reasoning / (totals.output + totals.reasoning) * 100 : 0).toFixed(1)}%`,
+          formatTokens(totals.total),
+          formatMoney(cost),
+        ];
+      }));
+    }
+    function cleanNumbers(values) {
+      return values.map((value) => Number(value)).filter((value) => Number.isFinite(value));
+    }
+    function createHistogramBins(binCount = 12, maxValue = 1) {
+      const max = Math.max(Number.isFinite(maxValue) ? maxValue : 1, 1);
+      const width = Math.max(max / binCount, 0.000001);
+      return Array.from({ length: binCount }, (_, index) => ({
+        min: index * width,
+        max: index === binCount - 1 ? max : (index + 1) * width,
+        count: 0,
+      }));
+    }
+    function histogramBins(values, binCount = 12, maxValue = null) {
+      const clean = cleanNumbers(values);
+      if (!clean.length) return [];
+      const max = Math.max(Number.isFinite(maxValue) ? maxValue : Math.max(...clean), 1);
+      const width = Math.max(max / binCount, 0.000001);
+      const bins = createHistogramBins(binCount, max);
+      for (const value of clean) {
+        const index = Math.min(binCount - 1, Math.floor(Math.min(value, max) / width));
+        bins[index].count += 1;
+      }
+      return bins;
+    }
+    function renderMiniHistogram(rows) {
+      const bins = histogramBins(rows.map((row) => numberValue(row.modelCallCount)), 10, maxObservedModelCalls);
+      const maxCount = Math.max(...bins.map((bin) => bin.count), 1);
+      return `<div class="mini-histogram">${bins.map((bin) => {
+        const selected = bin.max >= durationMinCalls && bin.min <= durationMaxCalls;
+        const height = Math.max(2, Math.round(bin.count / maxCount * 24));
+        return `<span class="hist-bar ${selected ? 'selected' : ''}" title="${Math.floor(bin.min)}-${Math.ceil(bin.max)} calls: ${bin.count}" style="height:${height}px"></span>`;
+      }).join('')}</div>`;
+    }
+    function modelMatchesParamPreset(modelRef, preset) {
+      const active = paramValue(modelRef, 'activeParamsB');
+      if (preset === 'unknown') return active === null && paramValue(modelRef, 'totalParamsB') === null;
+      if (active === null) return false;
+      if (preset === 'small') return active < 1;
+      if (preset === 'medium') return active >= 1 && active < 10;
+      if (preset === 'large') return active >= 10;
+      return false;
+    }
+    function renderModelSelector() {
+      const options = modelSummaries();
+      const target = document.getElementById('model-options');
+      target.innerHTML = options.map((item) => {
+        const rate = item.summary.rates.SUCCESS;
+        const modelRows = categoryFilteredInvestigations().filter((row) => modelKey(row) === item.key);
+        const modelBatchKeys = batchKeysForModel(item.key);
+        const modelBatchRows = modelBatchKeys.map((key) => rowForBatchKey(key, modelRows))
+          .filter(Boolean)
+          .sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+        const checkedCount = modelBatchKeys.filter((key) => selectedBatchKeys.has(key)).length;
+        const checked = modelBatchKeys.length > 0 && checkedCount === modelBatchKeys.length;
+        const hasBatchChoices = modelBatchKeys.length > 0;
+        const expanded = expandedModelKeys.has(item.key);
+        const batchOptions = hasBatchChoices && expanded ? modelBatchRows.map((batch) => {
+          const key = batchKey(batch);
+          const batchRows = investigationRowsForBatch(key);
+          const summary = summarize(batchRows);
+          return `<label class="batch-option">
+            <input class="batch-check" type="checkbox" value="${escapeHtml(key)}" ${selectedBatchKeys.has(key) ? 'checked' : ''}>
+            <span class="batch-name">${escapeHtml(batchDisplayLabel(batch))}<br><span class="muted">${summary.rates.SUCCESS.toFixed(1)}% success, ${summary.total} investigations</span></span>
+            <span class="score-badge ${rateClass(summary.rates.SUCCESS)}">${summary.rates.SUCCESS.toFixed(1)}%</span>
+            ${renderMiniHistogram(batchRows)}
+          </label>`;
+        }).join('') : '';
+        return `<div class="model-selector-group">
+          <div class="model-option">
+            <input class="model-check" type="checkbox" data-model-key="${escapeHtml(item.key)}" ${checked ? 'checked' : ''}>
+            <span class="model-name">
+              ${hasBatchChoices ? `<button class="batch-expand" type="button" data-model-key="${escapeHtml(item.key)}" title="${expanded ? 'Hide batches' : 'Show batches'}">${expanded ? '-' : '+'}</button>` : '<span class="batch-expand-spacer"></span>'}
+              <span>${modelDisplayHtml(item.modelRef, modelRows)}</span>
+            </span>
+            <span class="score-badge ${rateClass(rate)}">${rate.toFixed(1)}%</span>
+            ${renderMiniHistogram(modelRows)}
+          </div>
+          ${batchOptions}
+        </div>`;
+      }).join('');
+      for (const checkbox of document.querySelectorAll('.model-check')) {
+        const modelRef = checkbox.dataset.modelKey;
+        const keys = batchKeysForModel(modelRef);
+        const checkedCount = keys.filter((key) => selectedBatchKeys.has(key)).length;
+        checkbox.indeterminate = checkedCount > 0 && checkedCount < keys.length;
+        checkbox.addEventListener('change', () => {
+          for (const key of keys) {
+            if (checkbox.checked) selectedBatchKeys.add(key);
+            else selectedBatchKeys.delete(key);
+          }
+          updateDashboard();
+        });
+      }
+      for (const checkbox of document.querySelectorAll('.batch-check')) {
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) selectedBatchKeys.add(checkbox.value);
+          else selectedBatchKeys.delete(checkbox.value);
+          updateDashboard();
+        });
+      }
+      for (const button of document.querySelectorAll('.batch-expand')) {
+        button.addEventListener('click', () => {
+          const modelRef = button.dataset.modelKey;
+          if (expandedModelKeys.has(modelRef)) expandedModelKeys.delete(modelRef);
+          else expandedModelKeys.add(modelRef);
+          renderModelSelector();
+        });
+      }
+    }
+    function renderCategorySelector() {
+      const target = document.getElementById('category-options');
+      target.innerHTML = runCategories.map((category) => {
+        const categoryRows = investigations.filter((row) => rowCategoryIds(row).includes(category.id));
+        const selectedRows = categoryRows.filter((row) => selectedBatchKeys.has(batchKey(row)));
+        const summary = summarize(selectedRows);
+        return `<label class="category-option">
+          <input class="category-check" type="checkbox" value="${escapeHtml(category.id)}" ${selectedCategoryIds.has(category.id) ? 'checked' : ''}>
+          <span class="category-name">${escapeHtml(category.label)}<br><span class="muted">${summary.rates.SUCCESS.toFixed(1)}% success, ${summary.total} investigations</span></span>
+          <span class="score-badge ${rateClass(summary.rates.SUCCESS)}">${summary.rates.SUCCESS.toFixed(1)}%</span>
+        </label>`;
+      }).join('');
+      for (const checkbox of document.querySelectorAll('.category-check')) {
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) selectedCategoryIds.add(checkbox.value);
+          else selectedCategoryIds.delete(checkbox.value);
+          updateDashboard();
+        });
+      }
+    }
+    function categoryComparisonItems(rows) {
+      return runCategories
+        .filter((category) => selectedCategoryIds.has(category.id))
+        .map((category) => {
+          const items = rows.filter((row) => rowCategoryIds(row).includes(category.id));
+          return { key: category.id, label: category.label, items, summary: summarize(items) };
+        })
+        .filter((item) => item.summary.total);
+    }
+    function renderCategoryComparisonTable(items) {
+      return table(
+        ['Category', 'Investigations', 'Success', 'Wrong', 'Not detected', 'No conclusion', 'Outcomes'],
+        items.map((item) => [
+          item.label,
+          String(item.summary.total),
+          `${item.summary.rates.SUCCESS.toFixed(1)}% (${item.summary.counts.SUCCESS})`,
+          `${item.summary.rates.WRONG.toFixed(1)}% (${item.summary.counts.WRONG})`,
+          `${item.summary.rates['NOT DETECTED'].toFixed(1)}% (${item.summary.counts['NOT DETECTED']})`,
+          `${item.summary.rates['NO CONCLUSION'].toFixed(1)}% (${item.summary.counts['NO CONCLUSION']})`,
+          { raw: statusStack(item.summary) },
+        ])
+      );
+    }
+    function renderCategoryComparison(rows) {
+      const items = categoryComparisonItems(rows);
+      if (selectedCategoryIds.size < 2) return '<div class="muted">Select at least two run categories to compare them.</div>';
+      if (items.length < 2) return '<div class="muted">Fewer than two selected categories have investigations after the current model and batch filters.</div>';
+      const standard = [...items].sort((left, right) => compareSummaries(left.summary, right.summary) || left.label.localeCompare(right.label));
+      return `
+        <h2>Standard Dashboard Tie-Break</h2>
+        <div class="section-note">Sorts by higher success rate, then lower not detected, lower wrong, and lower no conclusion.</div>
+        ${renderCategoryComparisonTable(standard)}`;
+    }
+    function aggregateTable(rows, groupFn, labelHeader) {
+      const groups = sortedStatusGroups(rows, groupFn, (key) => key);
+      return table([labelHeader, 'Investigations', 'Outcomes'], groups.map((group) => [
+        group.label,
+        String(group.summary.total),
+        { raw: statusStack(group.summary) },
+      ]));
+    }
+    function renderModelPromptMatrix(rows) {
+      const prompts = presentPrompts(rows);
+      const models = modelSummaries(rows);
+      const grouped = groupBy(rows, (row) => `${modelKey(row)}|${row.promptVariant}`);
+      const tableRows = models.map((model) => {
+        const cellSummaries = prompts.map((prompt) => summarize(grouped.get(`${model.key}|${prompt}`) || []));
+        const best = bestSummary(cellSummaries);
+        return [
+          { raw: `<strong>${modelDisplayHtml(model.modelRef, model.items)}</strong><br><span class="muted">${model.summary.rates.SUCCESS.toFixed(1)}% overall</span>` },
+          ...cellSummaries.map((summary) => ({
+            raw: statusStack(summary),
+            className: isWinningSummary(summary, best) ? 'best-cell' : '',
+          })),
+        ];
+      });
+      return table(['Model', ...prompts], tableRows, { className: 'matrix-table' });
+    }
+    function modelBatchMetrics(batchRows) {
+      const metrics = new Map();
+      for (const batch of batchRows) {
+        const key = batch.modelRef || (batch.provider ? `${batch.provider}/${batch.model}` : batch.model);
+        if (!metrics.has(key)) metrics.set(key, { requests: 0, seconds: 0, batches: 0 });
+        const item = metrics.get(key);
+        item.requests += numberValue(batch.totalModelCallCount);
+        item.seconds += numberValue(batch.batchDurationSeconds);
+        item.batches += 1;
+      }
+      return metrics;
+    }
+    function renderModelTotals(rows, batchRows = []) {
+      const models = modelSummaries(rows);
+      const batchMetrics = modelBatchMetrics(batchRows);
+      return table(
+        ['Model', 'Investigations', 'Success', 'Not detected', 'Wrong', 'No conclusion', 'Requests', 'Avg requests'],
+        models.map((model) => {
+          const batch = batchMetrics.get(model.key);
+          const requests = batch && batch.batches ? batch.requests : model.requests;
+          const averageRequests = model.summary.total ? requests / model.summary.total : 0;
+          return [
+            modelDisplayName(model.modelRef, model.items),
+            String(model.summary.total),
+            `${model.summary.rates.SUCCESS.toFixed(1)}%`,
+            `${model.summary.rates['NOT DETECTED'].toFixed(1)}%`,
+            `${model.summary.rates.WRONG.toFixed(1)}%`,
+            `${model.summary.rates['NO CONCLUSION'].toFixed(1)}%`,
+            String(requests),
+            averageRequests.toFixed(3),
+          ];
+        })
+      );
+    }
+    function renderAttackTotals(rows) {
+      return aggregateTable(
+        rows,
+        (row) => `${row.runId} ${row.expectedAttack}`.trim(),
+        'Attack'
+      );
+    }
+    function renderModelAttackMatrix(rows) {
+      const attacks = sortedStatusGroups(
+        rows,
+        (row) => `${row.runId}|${row.expectedAttack}`,
+        (key) => key.replace('|', ' ')
+      );
+      const models = modelSummaries(rows);
+      const grouped = groupBy(rows, (row) => `${modelKey(row)}|${row.runId}|${row.expectedAttack}`);
+      const headers = ['Model', ...attacks.map((attack) => attack.label)];
+      const body = models.map((model) => {
+        const cellSummaries = attacks.map((attack) => summarize(grouped.get(`${model.key}|${attack.key}`) || []));
+        const best = bestSummary(cellSummaries);
+        return [
+          { raw: `<strong>${modelDisplayHtml(model.modelRef, model.items)}</strong>` },
+          ...cellSummaries.map((summary) => ({
+            raw: statusStack(summary),
+            className: isWinningSummary(summary, best) ? 'best-cell' : '',
+          })),
+        ];
+      });
+      return table(headers, body, { className: 'matrix-table' });
+    }
+    function renderPromptAttackMatrix(rows) {
+      const attacks = sortedStatusGroups(
+        rows,
+        (row) => `${row.runId}|${row.expectedAttack}`,
+        (key) => key.replace('|', ' ')
+      );
+      const prompts = sortedStatusGroups(rows, (row) => row.promptVariant, (key) => key);
+      const grouped = groupBy(rows, (row) => `${row.promptVariant}|${row.runId}|${row.expectedAttack}`);
+      const headers = ['Prompt Variant', ...attacks.map((attack) => attack.label)];
+      const body = prompts.map((prompt) => {
+        const cellSummaries = attacks.map((attack) => summarize(grouped.get(`${prompt.key}|${attack.key}`) || []));
+        const best = bestSummary(cellSummaries);
+        return [
+          { raw: `<strong>${escapeHtml(prompt.label)}</strong>` },
+          ...cellSummaries.map((summary) => ({
+            raw: statusStack(summary),
+            className: isWinningSummary(summary, best) ? 'best-cell' : '',
+          })),
+        ];
+      });
+      return table(headers, body, { className: 'matrix-table' });
+    }
+    function attackIndex(label) {
+      const match = String(label || '').match(/^Attack\s+(\d+)$/);
+      return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
+    }
+    function compareAttackLabels(left, right) {
+      return attackIndex(left) - attackIndex(right) || String(left).localeCompare(String(right));
+    }
+    function predictedOutput(row) {
+      if (row.predictedAttack) return row.predictedAttack;
+      if (row.finalAnswer === 'No attack detected' || row.scoreStatus === 'NOT DETECTED') return 'No attack detected';
+      if (row.scoreStatus === 'NO CONCLUSION') return 'No conclusion';
+      const match = String(row.finalAnswer || '').match(/^(Attack\s+\d+) detected$/);
+      return match ? match[1] : 'No conclusion';
+    }
+    function predictionColumns(rows) {
+      const attackColumns = new Set();
+      for (const row of rows) {
+        if (String(row.expectedAttack || '').startsWith('Attack ')) attackColumns.add(row.expectedAttack);
+        const predicted = predictedOutput(row);
+        if (String(predicted || '').startsWith('Attack ')) attackColumns.add(predicted);
+      }
+      const columns = [...attackColumns].sort(compareAttackLabels);
+      columns.push('No attack detected', 'No conclusion');
+      return columns;
+    }
+    function expectedAttackRows(rows) {
+      return [...new Set(rows.map((row) => row.expectedAttack).filter(Boolean))].sort(compareAttackLabels);
+    }
+    function confusionCell(count, rowTotal, expected, predicted) {
+      if (!count) return '<span class="confusion-zero">0</span>';
+      const rate = rowTotal ? count / rowTotal * 100 : 0;
+      let className = 'confusion-wrong';
+      if (expected === predicted) className = 'confusion-correct';
+      else if (predicted === 'No attack detected') className = 'confusion-missed';
+      else if (predicted === 'No conclusion') className = 'confusion-none';
+      return `<div class="confusion-cell ${className}">
+        <div class="confusion-count">${count}</div>
+        <div class="confusion-rate">${rate.toFixed(1)}% of row</div>
+      </div>`;
+    }
+    function renderConfusionMatrix(rows) {
+      const expected = expectedAttackRows(rows);
+      const predicted = predictionColumns(rows);
+      const grouped = groupBy(rows, (row) => `${row.expectedAttack}|${predictedOutput(row)}`);
+      const totals = groupBy(rows, (row) => row.expectedAttack);
+      const body = expected.map((expectedAttack) => {
+        const rowTotal = totals.get(expectedAttack)?.length || 0;
+        return [
+          { raw: `<strong>${escapeHtml(expectedAttack)}</strong><br><span class="muted">${rowTotal} investigations</span>` },
+          ...predicted.map((predictedAttack) => ({
+            raw: confusionCell(
+              grouped.get(`${expectedAttack}|${predictedAttack}`)?.length || 0,
+              rowTotal,
+              expectedAttack,
+              predictedAttack
+            ),
+          })),
+        ];
+      });
+      return table(['Expected attack', ...predicted], body, { className: 'matrix-table compact-matrix' });
+    }
+    function renderConfusionPairs(rows) {
+      const wrongAttackRows = rows.filter((row) => {
+        const predicted = predictedOutput(row);
+        return predicted.startsWith('Attack ') && predicted !== row.expectedAttack;
+      });
+      const expectedTotals = groupBy(rows, (row) => row.expectedAttack);
+      const pairs = [...groupBy(wrongAttackRows, (row) => `${row.expectedAttack}|${predictedOutput(row)}`).entries()]
+        .map(([key, items]) => {
+          const [expectedAttack, predictedAttack] = key.split('|');
+          const rowTotal = expectedTotals.get(expectedAttack)?.length || 0;
+          return {
+            expectedAttack,
+            predictedAttack,
+            count: items.length,
+            rate: rowTotal ? items.length / rowTotal * 100 : 0,
+          };
+        })
+        .sort((left, right) => right.count - left.count || right.rate - left.rate || compareAttackLabels(left.expectedAttack, right.expectedAttack) || compareAttackLabels(left.predictedAttack, right.predictedAttack));
+      if (!pairs.length) return '<div class="muted">No attack-to-attack confusion in the selected investigations.</div>';
+      return table(
+        ['Rank', 'Expected attack', 'Predicted attack', 'Count', 'Expected-row rate'],
+        pairs.map((pair, index) => [
+          String(index + 1),
+          pair.expectedAttack,
+          pair.predictedAttack,
+          String(pair.count),
+          `${pair.rate.toFixed(1)}%`,
+        ])
+      );
+    }
+    function configuredRunIds() {
+      return (expectedScope.runIds || []).map((value) => Number(value)).filter((value) => Number.isInteger(value));
+    }
+    function configuredPromptVariants() {
+      return (expectedScope.promptVariants || []).map((value) => String(value)).filter(Boolean);
+    }
+    function runIdNumber(row) {
+      const match = String(row.runId || '').match(/run(\d+)/);
+      return match ? Number(match[1]) : null;
+    }
+    function expectedRunMap() {
+      return new Map((expectedScope.runs || []).map((run) => [Number(run.runId), run]));
+    }
+    function selectedKeyMetricRows() {
+      return investigations.filter((row) => selectedBatchKeys.has(batchKey(row)));
+    }
+    function expectedSessionKey(promptVariant, runId) {
+      return `${promptVariant}|${runId}`;
+    }
+    function rowSessionKey(row) {
+      return expectedSessionKey(row.promptVariant, runIdNumber(row));
+    }
+    function keyMetricBatchEligibility() {
+      const runIds = configuredRunIds();
+      const promptVariants = configuredPromptVariants();
+      const groups = groupBy(selectedKeyMetricRows(), batchKey);
+      const items = [];
+      for (const [key, rows] of groups.entries()) {
+        const batch = rowForBatchKey(key, rows) || rows[0] || {};
+        const reasoningModes = uniqueValues(rows.map((row) => row.reasoningMode));
+        const expectedKeys = new Set();
+        for (const promptVariant of promptVariants) {
+          for (const runId of runIds) {
+            expectedKeys.add(expectedSessionKey(promptVariant, runId));
+          }
+        }
+        const actualKeys = new Set(rows.map(rowSessionKey));
+        const missing = [...expectedKeys].filter((value) => !actualKeys.has(value));
+        const noConclusionRows = rows.filter((row) => row.scoreStatus === 'NO CONCLUSION');
+        let included = true;
+        let reason = '';
+        if (!expectedKeys.size) {
+          included = false;
+          reason = 'No expected sessions configured';
+        } else if (noConclusionRows.length) {
+          included = false;
+          reason = `${noConclusionRows.length} NO CONCLUSION session${noConclusionRows.length === 1 ? '' : 's'}`;
+        } else if (missing.length) {
+          included = false;
+          reason = `Missing ${missing.length}/${expectedKeys.size} expected sessions`;
+        }
+        items.push({
+          key,
+          batch,
+          rows,
+          reasoningModes,
+          expectedCount: expectedKeys.size,
+          actualCount: rows.length,
+          missingCount: missing.length,
+          noConclusionCount: noConclusionRows.length,
+          included,
+          reason,
+        });
+      }
+      return items.sort((left, right) =>
+        modelDisplayName(modelKey(left.batch), left.rows).localeCompare(modelDisplayName(modelKey(right.batch), right.rows))
+        || batchDisplayLabel(left.batch).localeCompare(batchDisplayLabel(right.batch))
+      );
+    }
+    function keyMetricEligibleRows(eligibilityItems) {
+      const includedKeys = new Set(eligibilityItems.filter((item) => item.included).map((item) => item.key));
+      const runIds = new Set(configuredRunIds());
+      const promptVariants = new Set(configuredPromptVariants());
+      return selectedKeyMetricRows().filter((row) =>
+        includedKeys.has(batchKey(row))
+        && runIds.has(runIdNumber(row))
+        && promptVariants.has(row.promptVariant)
+      );
+    }
+    function keyMetricScopes() {
+      const runIds = configuredRunIds();
+      return [
+        { id: 'global', label: 'Global', runIds },
+        ...(expectedScope.categories || []).map((category) => ({
+          id: category.id,
+          label: category.label,
+          runIds: (category.runIds || []).map((value) => Number(value)).filter((value) => Number.isInteger(value)),
+        })),
+      ];
+    }
+    function keyMetricCountCell(label, count, total, className) {
+      return `<div class="key-count ${className}">
+        <strong>${escapeHtml(label)}: ${count}</strong>
+        <span>${pct(count, total)} of row</span>
+      </div>`;
+    }
+    function keyMetricCounts(rows) {
+      const runs = expectedRunMap();
+      const counts = { tp: 0, fn: 0, fp: 0, tn: 0, correctAttackType: 0, detectedAttacks: 0 };
+      for (const row of rows) {
+        const runInfo = runs.get(runIdNumber(row));
+        const expectedAttack = runInfo?.expectedAttack || row.expectedAttack || '';
+        const hasAttack = runInfo ? Boolean(runInfo.hasAttack) : expectedAttack !== 'No attack detected';
+        const predicted = predictedOutput(row);
+        const attackDetected = predicted.startsWith('Attack ');
+        if (hasAttack) {
+          if (attackDetected) {
+            counts.tp += 1;
+            counts.detectedAttacks += 1;
+            if (predicted === expectedAttack) counts.correctAttackType += 1;
+          } else {
+            counts.fn += 1;
+          }
+        } else if (attackDetected) {
+          counts.fp += 1;
+        } else {
+          counts.tn += 1;
+        }
+      }
+      return counts;
+    }
+    function ratioOrNull(numerator, denominator) {
+      return denominator ? numerator / denominator : null;
+    }
+    function ratioPercent(value) {
+      return value === null ? 'NA' : `${(value * 100).toFixed(1)}%`;
+    }
+    function ratioDecimal(value) {
+      return value === null ? 'NA' : value.toFixed(3);
+    }
+    function ratioFormula(numerator, denominator) {
+      const result = ratioOrNull(numerator, denominator);
+      if (!denominator) return `${numerator} / ${denominator} = NA (denominator 0)`;
+      return `${numerator} / ${denominator} = ${ratioDecimal(result)} = ${ratioPercent(result)}`;
+    }
+    function mathFraction(numerator, denominator) {
+      return `<span class="math-frac"><span class="math-num">${numerator}</span><span class="math-den">${denominator}</span></span>`;
+    }
+    function mathFormula(numerator, denominator) {
+      return `<span class="math-formula">${mathFraction(numerator, denominator)}</span>`;
+    }
+    function mathApplication(numerator, denominator) {
+      const result = ratioOrNull(numerator, denominator);
+      const resultText = denominator
+        ? `${ratioDecimal(result)} = ${ratioPercent(result)}`
+        : 'NA (denominator 0)';
+      return `<span class="math-formula">${mathFraction(escapeHtml(numerator), escapeHtml(denominator))}<span>=</span><span class="math-result">${escapeHtml(resultText)}</span></span>`;
+    }
+    function keyMetricFormulaRows(counts) {
+      const precision = ratioOrNull(counts.tp, counts.tp + counts.fp);
+      const recall = ratioOrNull(counts.tp, counts.tp + counts.fn);
+      const f1 = precision !== null && recall !== null && precision + recall
+        ? 2 * (precision * recall) / (precision + recall)
+        : null;
+      const accuracy = ratioOrNull(counts.tp + counts.tn, counts.tp + counts.tn + counts.fp + counts.fn);
+      const attackTypeAccuracy = ratioOrNull(counts.correctAttackType, counts.detectedAttacks);
+      const f1Application = precision === null || recall === null || !(precision + recall)
+        ? `<span class="math-formula">${mathFraction(`2 &times; ${ratioDecimal(precision)} &times; ${ratioDecimal(recall)}`, `${ratioDecimal(precision)} + ${ratioDecimal(recall)}`)}<span>=</span><span class="math-result">NA</span></span>`
+        : `<span class="math-formula">${mathFraction(`2 &times; ${ratioDecimal(precision)} &times; ${ratioDecimal(recall)}`, `${ratioDecimal(precision)} + ${ratioDecimal(recall)}`)}<span>=</span><span class="math-result">${ratioDecimal(f1)} = ${ratioPercent(f1)}</span></span>`;
+      return [
+        ['Detection Precision', { raw: mathFormula('TP', 'TP + FP') }, { raw: mathApplication(counts.tp, counts.tp + counts.fp) }, ratioPercent(precision)],
+        ['Detection Recall', { raw: mathFormula('TP', 'TP + FN') }, { raw: mathApplication(counts.tp, counts.tp + counts.fn) }, ratioPercent(recall)],
+        ['Detection F1', { raw: mathFormula('2 &times; Precision &times; Recall', 'Precision + Recall') }, { raw: f1Application }, ratioPercent(f1)],
+        ['Detection Accuracy', { raw: mathFormula('TP + TN', 'TP + TN + FP + FN') }, { raw: mathApplication(counts.tp + counts.tn, counts.tp + counts.tn + counts.fp + counts.fn) }, ratioPercent(accuracy)],
+        [
+          'Correctly classified true-positive attack detections',
+          { raw: mathFormula('Detected attacks correctly classified', 'Detected attacks on PCAPs with attack') },
+          { raw: mathApplication(counts.correctAttackType, counts.detectedAttacks) },
+          ratioPercent(attackTypeAccuracy),
+        ],
+      ];
+    }
+    function renderKeyMetricScope(modelRows, scope) {
+      const scopeRunIds = new Set(scope.runIds || []);
+      const rows = modelRows.filter((row) => scopeRunIds.has(runIdNumber(row)));
+      const attackRunCount = (scope.runIds || []).filter((runId) => expectedRunMap().get(runId)?.hasAttack).length;
+      const noAttackRunCount = (scope.runIds || []).length - attackRunCount;
+      if (!rows.length) {
+        return `<div class="key-scope">
+          <h3>${escapeHtml(scope.label)}</h3>
+          <div class="muted">No eligible sessions in this scope.</div>
+        </div>`;
+      }
+      const counts = keyMetricCounts(rows);
+      const attackTotal = counts.tp + counts.fn;
+      const noAttackTotal = counts.fp + counts.tn;
+      return `<div class="key-scope">
+        <h3>${escapeHtml(scope.label)}</h3>
+        <div class="section-note">${rows.length} eligible sessions from ${scope.runIds.length} configured PCAPs (${attackRunCount} with attack, ${noAttackRunCount} with no attack).</div>
+        ${table(
+          ['Ground truth', 'LLM output: ATTACK DETECTED', 'LLM output: NO ATTACK DETECTED'],
+          [
+            [
+              'PCAP with attack',
+              { raw: keyMetricCountCell('True Positive (TP)', counts.tp, attackTotal, 'key-tp') },
+              { raw: keyMetricCountCell('False Negative (FN)', counts.fn, attackTotal, 'key-fn') },
+            ],
+            [
+              'PCAP with no attack',
+              { raw: keyMetricCountCell('False Positive (FP)', counts.fp, noAttackTotal, 'key-fp') },
+              { raw: keyMetricCountCell('True Negative (TN)', counts.tn, noAttackTotal, 'key-tn') },
+            ],
+          ],
+          { className: 'compact-matrix' }
+        )}
+        <div class="calc-note key-detection-note">Detection counts ignore attack type correctness. A wrong Attack X on an attacked PCAP is a TP for detection and is handled by correctly classified true-positive attack detections.</div>
+        ${table(
+          ['Metric', 'Literal formula', 'Numerical application', 'Result'],
+          keyMetricFormulaRows(counts),
+          { className: 'formula-table' }
+        )}
+      </div>`;
+    }
+    function renderKeyMetricExclusions(eligibilityItems, eligibleRows) {
+      const included = eligibilityItems.filter((item) => item.included);
+      const excluded = eligibilityItems.filter((item) => !item.included);
+      const expectedCount = eligibilityItems.find((item) => item.expectedCount)?.expectedCount || 0;
+      const summary = `<section class="panel">
+        <h2>Key Metrics Eligibility</h2>
+        <div class="section-note">Key metrics use selected batches and models, then apply the configured Global and category scopes. Category filter checkboxes do not change these scopes.</div>
+        <div class="cards">
+          <div class="card"><div class="card-label">Included batches</div><div class="card-value">${included.length}</div><div class="card-calc">Complete selected batches without NO CONCLUSION.</div></div>
+          <div class="card"><div class="card-label">Excluded batches</div><div class="card-value">${excluded.length}</div><div class="card-calc">Incomplete selected batches or batches containing NO CONCLUSION.</div></div>
+          <div class="card"><div class="card-label">Expected sessions / batch</div><div class="card-value">${expectedCount}</div><div class="card-calc">Configured runs x configured prompt variants.</div></div>
+          <div class="card"><div class="card-label">Eligible sessions</div><div class="card-value">${eligibleRows.length}</div><div class="card-calc">Sessions available to Key metrics after batch-level exclusions.</div></div>
+        </div>
+      </section>`;
+      if (!excluded.length) return summary;
+      const excludedTable = table(
+        ['Model', 'Batch', 'Actual sessions', 'Expected sessions', 'Reason'],
+        excluded.map((item) => [
+          modelDisplayName(modelKey(item.batch), item.rows),
+          batchDisplayLabel(item.batch),
+          String(item.actualCount),
+          String(item.expectedCount),
+          item.reason,
+        ])
+      );
+      return summary + `<section class="panel"><h2>Excluded Batches</h2>${excludedTable}</section>`;
+    }
+    function renderKeyMetrics() {
+      if (!selectedBatchKeys.size) {
+        return '<section class="panel"><h2>Key Metrics</h2><div class="muted">Select at least one model or batch to compute Key metrics.</div></section>';
+      }
+      const eligibilityItems = keyMetricBatchEligibility();
+      const eligibleRows = keyMetricEligibleRows(eligibilityItems);
+      const selectedRows = selectedKeyMetricRows();
+      const models = modelSummaries(selectedRows);
+      let html = renderKeyMetricExclusions(eligibilityItems, eligibleRows);
+      if (!models.length) {
+        return html + '<section class="panel"><h2>Key Metrics</h2><div class="muted">No selected model data.</div></section>';
+      }
+      const scopes = keyMetricScopes();
+      for (const model of models) {
+        const modelRows = eligibleRows.filter((row) => modelKey(row) === model.key);
+        html += `<section class="panel">
+          <div class="key-model-title">
+            <h2>${escapeHtml(modelDisplayName(model.modelRef, model.items))}</h2>
+            <span class="muted">${modelRows.length} eligible sessions</span>
+          </div>`;
+        if (!modelRows.length) {
+          html += '<div class="muted">No complete selected batch without NO CONCLUSION is available for this model.</div>';
+        } else {
+          html += `<div class="key-scope-grid">${scopes.map((scope) => renderKeyMetricScope(modelRows, scope)).join('')}</div>`;
+        }
+        html += '</section>';
+      }
+      return html;
+    }
+    function averageMetric(rows, field) {
+      const values = rows.map((row) => {
+        const raw = row[field];
+        if (raw === undefined || raw === null || String(raw).trim() === '') return null;
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) ? parsed : null;
+      }).filter((value) => value !== null);
+      return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
+    }
+    function metricClass(value, min, max) {
+      if (value === null || !Number.isFinite(value)) return '';
+      if (max <= min) return 'metric-low';
+      const ratio = (value - min) / (max - min);
+      if (ratio <= 0.33) return 'metric-low';
+      if (ratio <= 0.66) return 'metric-mid';
+      if (ratio <= 0.85) return 'metric-high';
+      return 'metric-very-high';
+    }
+    function metricCell(value, count, min, max, decimals, suffix) {
+      if (value === null || !Number.isFinite(value)) return '<div class="empty-cell">No data</div>';
+      return `<div class="metric-cell ${metricClass(value, min, max)}">
+        <div class="metric-value">${value.toFixed(decimals)} ${escapeHtml(suffix)}</div>
+        <div class="metric-count">${count} investigations</div>
+      </div>`;
+    }
+    function sortedMetricGroups(rows, groupFn, labelFn, field) {
+      return [...groupBy(rows, groupFn).entries()].map(([key, items]) => ({
+        key,
+        label: String(labelFn(key, items)),
+        value: averageMetric(items, field),
+        count: items.length,
+      })).sort((a, b) => {
+        const left = a.value === null ? Number.POSITIVE_INFINITY : a.value;
+        const right = b.value === null ? Number.POSITIVE_INFINITY : b.value;
+        return left - right || a.label.localeCompare(b.label);
+      });
+    }
+    function renderMetricMatrix(rows, rowDefs, colDefs, cellRowsFn, field, decimals, suffix) {
+      const cells = [];
+      for (const rowDef of rowDefs) {
+        for (const colDef of colDefs) {
+          const items = cellRowsFn(rowDef, colDef);
+          const value = averageMetric(items, field);
+          if (value !== null) cells.push(value);
+        }
+      }
+      const min = cells.length ? Math.min(...cells) : 0;
+      const max = cells.length ? Math.max(...cells) : 0;
+      const body = rowDefs.map((rowDef) => [
+        { raw: `<strong>${escapeHtml(rowDef.label)}</strong>` },
+        ...colDefs.map((colDef) => {
+          const items = cellRowsFn(rowDef, colDef);
+          const value = averageMetric(items, field);
+          return { raw: metricCell(value, items.length, min, max, decimals, suffix) };
+        }),
+      ]);
+      return table(['', ...colDefs.map((col) => col.label)], body, { className: 'matrix-table compact-matrix' });
+    }
+    function renderMetricLeaderboard(rows, groupFn, labelFn, field, decimals, suffix) {
+      const groups = sortedMetricGroups(rows, groupFn, labelFn, field);
+      const values = groups.map((group) => group.value).filter((value) => value !== null);
+      const min = values.length ? Math.min(...values) : 0;
+      const max = values.length ? Math.max(...values) : 0;
+      return table(
+        ['Rank', 'Scope', 'Average', 'Investigations'],
+        groups.map((group, index) => [
+          String(index + 1),
+          group.label,
+          { raw: metricCell(group.value, group.count, min, max, decimals, suffix) },
+          String(group.count),
+        ]),
+        { className: 'compact-matrix' }
+      );
+    }
+    function renderDurationModelPrompt(rows, field, decimals, suffix) {
+      const rowDefs = sortedMetricGroups(rows, modelKey, (key, items) => modelDisplayName(items[0]?.modelRef || key, items), field);
+      const colDefs = sortedMetricGroups(rows, (row) => row.promptVariant, (key) => key, field);
+      const grouped = groupBy(rows, (row) => `${modelKey(row)}|${row.promptVariant}`);
+      return renderMetricMatrix(
+        rows,
+        rowDefs,
+        colDefs,
+        (rowDef, colDef) => grouped.get(`${rowDef.key}|${colDef.key}`) || [],
+        field,
+        decimals,
+        suffix
+      );
+    }
+    function renderDurationModelAttack(rows, field, decimals, suffix) {
+      const rowDefs = sortedMetricGroups(rows, modelKey, (key, items) => modelDisplayName(items[0]?.modelRef || key, items), field);
+      const colDefs = sortedMetricGroups(
+        rows,
+        (row) => `${row.runId}|${row.expectedAttack}`,
+        (key) => key.replace('|', ' '),
+        field
+      );
+      const grouped = groupBy(rows, (row) => `${modelKey(row)}|${row.runId}|${row.expectedAttack}`);
+      return renderMetricMatrix(
+        rows,
+        rowDefs,
+        colDefs,
+        (rowDef, colDef) => grouped.get(`${rowDef.key}|${colDef.key}`) || [],
+        field,
+        decimals,
+        suffix
+      );
+    }
+    function renderDurationLeaderboards(rows, field, decimals, suffix) {
+      const promptLeaderboard = renderMetricLeaderboard(
+        rows,
+        (row) => row.promptVariant,
+        (key) => key,
+        field,
+        decimals,
+        suffix
+      );
+      const attackLeaderboard = renderMetricLeaderboard(
+        rows,
+        (row) => `${row.runId}|${row.expectedAttack}`,
+        (key) => key.replace('|', ' '),
+        field,
+        decimals,
+        suffix
+      );
+      return `<div class="leaderboard-grid">
+        <div class="leaderboard-block"><h3>Prompt Variant Leaderboard</h3>${promptLeaderboard}</div>
+        <div class="leaderboard-block"><h3>Attack Leaderboard</h3>${attackLeaderboard}</div>
+      </div>`;
+    }
+    function quantile(values, q) {
+      const clean = cleanNumbers(values).sort((a, b) => a - b);
+      if (!clean.length) return 0;
+      const position = (clean.length - 1) * q;
+      const lower = Math.floor(position);
+      const upper = Math.ceil(position);
+      if (lower === upper) return clean[lower];
+      return clean[lower] + (clean[upper] - clean[lower]) * (position - lower);
+    }
+    function averageValue(values) {
+      const clean = cleanNumbers(values);
+      return clean.length ? clean.reduce((total, value) => total + value, 0) / clean.length : 0;
+    }
+    function histogramStats(values) {
+      const clean = cleanNumbers(values);
+      if (!clean.length) return null;
+      return {
+        avg: averageValue(clean),
+        median: quantile(clean, 0.5),
+        p90: quantile(clean, 0.9),
+        max: Math.max(...clean),
+      };
+    }
+    function averageHistogramStatsByModel(rows, valueFn) {
+      const modelGroups = Array.from(groupBy(rows, modelKey).values());
+      const stats = modelGroups
+        .map((modelRows) => histogramStats(modelRows.map(valueFn)))
+        .filter((item) => item);
+      if (!stats.length) return null;
+      return {
+        avg: averageValue(stats.map((item) => item.avg)),
+        median: averageValue(stats.map((item) => item.median)),
+        p90: averageValue(stats.map((item) => item.p90)),
+        max: averageValue(stats.map((item) => item.max)),
+      };
+    }
+    function averageBinsByModel(rows, valueFn, binCount, maxValue) {
+      const modelGroups = Array.from(groupBy(rows, modelKey).values());
+      if (!modelGroups.length) return [];
+      const totals = createHistogramBins(binCount, maxValue);
+      for (const modelRows of modelGroups) {
+        const bins = histogramBins(modelRows.map(valueFn), binCount, maxValue);
+        for (let index = 0; index < totals.length; index += 1) {
+          totals[index].count += (bins[index] ? bins[index].count : 0) / modelGroups.length;
+        }
+      }
+      return totals;
+    }
+    function formatHistogramValue(value, unit) {
+      if (unit === 'calls') return String(Math.round(value));
+      return value >= 100 ? value.toFixed(0) : value.toFixed(1);
+    }
+    function formatHistogramCount(value) {
+      const rounded = Math.round(value);
+      if (Math.abs(value - rounded) < 0.01) return String(rounded);
+      return value >= 10 ? value.toFixed(1) : value.toFixed(2);
+    }
+    function formatHistogramRange(bin, unit) {
+      if (unit === 'calls') return `${Math.floor(bin.min)}-${Math.max(Math.floor(bin.min), Math.ceil(bin.max) - 1)} calls`;
+      return `${formatHistogramValue(bin.min, unit)}-${formatHistogramValue(bin.max, unit)}s`;
+    }
+    function histogramSummaryFromStats(stats, unit) {
+      if (!stats) return 'No data';
+      return [
+        `avg ${formatHistogramValue(stats.avg, unit)} ${unit === 'calls' ? 'calls' : 's'}`,
+        `median ${formatHistogramValue(stats.median, unit)} ${unit === 'calls' ? 'calls' : 's'}`,
+        `p90 ${formatHistogramValue(stats.p90, unit)} ${unit === 'calls' ? 'calls' : 's'}`,
+        `max ${formatHistogramValue(stats.max, unit)} ${unit === 'calls' ? 'calls' : 's'}`,
+      ].join(' | ');
+    }
+    function histogramSummary(values, unit) {
+      return histogramSummaryFromStats(histogramStats(values), unit);
+    }
+    function renderHistogramPlot({ values = [], bins = null, unit, maxValue, detailId, averagePerModel = false }) {
+      const displayBins = bins || histogramBins(values, 14, maxValue);
+      if (!displayBins.length) return '<div class="muted">No data</div>';
+      const maxCount = Math.max(...displayBins.map((bin) => bin.count), 1);
+      const firstLabel = formatHistogramRange(displayBins[0], unit).replace(/ .*/, unit === 'calls' ? ' calls' : 's');
+      const midLabel = formatHistogramRange(displayBins[Math.floor(displayBins.length / 2)], unit);
+      const lastLabel = formatHistogramRange(displayBins[displayBins.length - 1], unit);
+      const bars = displayBins.map((bin) => {
+        const selected = unit === 'calls' ? (bin.max >= durationMinCalls && bin.min <= durationMaxCalls) : true;
+        const height = Math.max(3, Math.round(bin.count / maxCount * 100));
+        const range = formatHistogramRange(bin, unit);
+        const count = formatHistogramCount(bin.count);
+        const detail = averagePerModel
+          ? `${range}: average ${count} investigations per selected model`
+          : `${range}: ${count} investigation${count === '1' ? '' : 's'}`;
+        return `<span class="histogram-bar-wrap">
+          <button type="button" class="histogram-bar ${selected ? 'selected' : ''} ${unit === 'seconds' ? 'time' : ''}" style="height:${height}%" title="${escapeHtml(detail)}" data-detail-target="${escapeHtml(detailId)}" data-detail="${escapeHtml(detail)}" aria-label="${escapeHtml(detail)}"></button>
+        </span>`;
+      }).join('');
+      return `<div class="histogram-plot">${bars}</div>
+        <div class="histogram-x-labels"><span>${escapeHtml(firstLabel)}</span><span>${escapeHtml(midLabel)}</span><span>${escapeHtml(lastLabel)}</span></div>`;
+    }
+    function renderDurationHistograms(rows) {
+      const models = modelSummaries(rows);
+      if (!models.length) return '<div class="muted">No selected model data.</div>';
+      const allTimes = rows.map((row) => numberValue(row.filteredEstimatedProcessingSeconds || row.estimatedProcessingSeconds));
+      const timeMax = Math.max(...cleanNumbers(allTimes), 1);
+      const callValue = (row) => numberValue(row.modelCallCount);
+      const secondsValue = (row) => numberValue(row.filteredEstimatedProcessingSeconds || row.estimatedProcessingSeconds);
+      const averageDetailId = 'histogram-detail-selected-model-average';
+      const averageCard = `<div class="histogram-card global">
+        <div class="histogram-title">
+          <span>Selected Models Average</span>
+          <span class="muted">${models.length} model${models.length === 1 ? '' : 's'}, ${rows.length} investigations</span>
+        </div>
+        <div class="histogram-summary">
+          <span>Calls: ${escapeHtml(histogramSummaryFromStats(averageHistogramStatsByModel(rows, callValue), 'calls'))}</span>
+          <span>Time: ${escapeHtml(histogramSummaryFromStats(averageHistogramStatsByModel(rows, secondsValue), 'seconds'))}</span>
+        </div>
+        <div class="histogram-legend">
+          <span><span class="legend-swatch selected"></span>average bucket count inside selected call range</span>
+          <span><span class="legend-swatch outside"></span>average bucket count outside selected call range</span>
+          <span><span class="legend-swatch time"></span>average estimated time distribution</span>
+        </div>
+        <div class="histogram-charts">
+          <div class="histogram-chart">
+            <div class="histogram-chart-title">Model calls <span>average bucket count per selected model</span></div>
+            ${renderHistogramPlot({
+              bins: averageBinsByModel(rows, callValue, 14, maxObservedModelCalls),
+              unit: 'calls',
+              maxValue: maxObservedModelCalls,
+              detailId: averageDetailId,
+              averagePerModel: true,
+            })}
+          </div>
+          <div class="histogram-chart">
+            <div class="histogram-chart-title">Estimated seconds <span>average bucket count per selected model</span></div>
+            ${renderHistogramPlot({
+              bins: averageBinsByModel(rows, secondsValue, 14, timeMax),
+              unit: 'seconds',
+              maxValue: timeMax,
+              detailId: averageDetailId,
+              averagePerModel: true,
+            })}
+          </div>
+        </div>
+        <div class="histogram-detail" id="${escapeHtml(averageDetailId)}">Click a bar to inspect its average bucket count per selected model.</div>
+      </div>`;
+      const modelCards = models.map((model, index) => {
+        const modelRows = rows.filter((row) => modelKey(row) === model.key);
+        const calls = modelRows.map(callValue);
+        const seconds = modelRows.map(secondsValue);
+        const detailId = `histogram-detail-${index}`;
+        return `<div class="histogram-card">
+          <div class="histogram-title"><span>${escapeHtml(modelDisplayName(model.modelRef, modelRows))}</span><span class="muted">${modelRows.length} investigations</span></div>
+          <div class="histogram-summary">
+            <span>Calls: ${escapeHtml(histogramSummary(calls, 'calls'))}</span>
+            <span>Time: ${escapeHtml(histogramSummary(seconds, 'seconds'))}</span>
+          </div>
+          <div class="histogram-legend">
+            <span><span class="legend-swatch selected"></span>inside selected call range</span>
+            <span><span class="legend-swatch outside"></span>outside selected call range</span>
+            <span><span class="legend-swatch time"></span>estimated time distribution</span>
+          </div>
+          <div class="histogram-charts">
+            <div class="histogram-chart">
+              <div class="histogram-chart-title">Model calls <span>bucket count, click a bar for details</span></div>
+              ${renderHistogramPlot({ values: calls, unit: 'calls', maxValue: maxObservedModelCalls, detailId })}
+            </div>
+            <div class="histogram-chart">
+              <div class="histogram-chart-title">Estimated seconds <span>same investigations, timing scale</span></div>
+              ${renderHistogramPlot({ values: seconds, unit: 'seconds', maxValue: timeMax, detailId })}
+            </div>
+          </div>
+          <div class="histogram-detail" id="${escapeHtml(detailId)}">Click a bar to inspect its bucket count.</div>
+        </div>`;
+      }).join('');
+      return `<div class="histogram-grid">${averageCard}${modelCards}</div>`;
+    }
+    function bindHistogramDetails() {
+      for (const button of document.querySelectorAll('.histogram-bar[data-detail-target]')) {
+        button.addEventListener('click', () => {
+          const target = document.getElementById(button.dataset.detailTarget);
+          if (target) target.textContent = button.dataset.detail || '';
+        });
+      }
+    }
+    function excludedReason(row) {
+      const calls = numberValue(row.modelCallCount);
+      if (durationExcludedByMetadata(row)) return row.durationMetricsExclusionReason || 'artifact timing exclusion';
+      if (durationExcludeNoConclusion && row.scoreStatus === 'NO CONCLUSION') return 'no conclusion excluded from duration metrics';
+      if (calls < durationMinCalls) return `below selected model-call range (${calls} < ${durationMinCalls})`;
+      if (calls > durationMaxCalls) return `above selected model-call range (${calls} > ${durationMaxCalls})`;
+      return '';
+    }
+    function renderLongRunTable(rows) {
+      const sorted = [...rows].sort((a, b) => numberValue(b.modelCallCount) - numberValue(a.modelCallCount));
+      const headers = ['modelRef', 'promptVariant', 'runId', 'expectedAttack', 'scoreStatus', 'modelCallCount', 'toolCallCount', 'durationSeconds', 'reason'];
+      return table(headers, sorted.map((row) => [
+        modelDisplayName(row.modelRef, [row]),
+        row.promptVariant,
+        row.runId,
+        row.expectedAttack,
+        row.scoreStatus,
+        row.modelCallCount,
+        row.toolCallCount,
+        row.durationSeconds,
+        excludedReason(row),
+      ]));
+    }
+    function renderLongRunSummary(rows, includedRows) {
+      const excluded = rows.length - includedRows.length;
+      return `<div class="cards">
+        <div class="card"><div class="card-label">Duration included</div><div class="card-value">${includedRows.length}</div><div class="card-calc">Rows used for call/time averages.</div></div>
+        <div class="card"><div class="card-label">Duration excluded</div><div class="card-value">${excluded}</div><div class="card-calc">Rows hidden from duration averages by unavailable timing, no-conclusion, or call range.</div></div>
+        <div class="card"><div class="card-label">Call range</div><div class="card-value">${durationMinCalls}-${durationMaxCalls}</div><div class="card-calc">Inclusive modelCallCount range.</div></div>
+      </div>`;
+    }
+    function renderBatches(batchRows) {
+      const headers = ['timestamp', 'modelRef', 'promptVariants', 'reasoningModes', 'opencodeVariant', 'opencodeThinking', 'runCount', 'taskCount', 'completedInvestigationCount', 'concludedInvestigationCount', 'schedulerMode', 'configuredMaxWorkers', 'distinctPcapWorkspaceCount', 'maxActiveInvestigationCount', 'averageActiveInvestigationCount', 'workerUtilizationPercent', 'pcapWorkspaceUtilizationPercent', 'idleWorkerSecondsWithPendingWork', 'workspaceLockBlockedSeconds', 'totalWorkspaceLockWaitSeconds', 'totalWorkspacePreparationSeconds', 'totalOpenCodeSessionSeconds', 'totalPostprocessingSeconds', 'totalModelStepSeconds', 'totalToolExecutionSeconds', 'successRate', 'notDetectedRate', 'wrongRate', 'noConclusionRate', 'successCount', 'notDetectedCount', 'wrongCount', 'noConclusionCount', 'rawBatchDurationSeconds', 'batchDurationAdjustmentSeconds', 'batchDurationAdjustmentReason', 'batchDurationSeconds', 'rawTotalModelCallCount', 'batchModelCallAdjustment', 'batchModelCallAdjustmentReason', 'totalModelCallCount', 'totalInputTokens', 'totalOutputTokens', 'totalReasoningTokens', 'averageReasoningTokenShare', 'totalCacheReadTokens', 'totalProviderCacheReadTokens', 'totalOpenCodeCostUsd', 'averageOpenCodeCostPerInvestigation', 'averageSecondsPerModelRequest', 'estimatedSecondsPerInvestigation'];
+      return table(headers, batchRows.map((row) => headers.map((header) => header === 'modelRef' ? modelDisplayName(row.modelRef, [row]) : (row[header] || ''))));
+    }
+    function renderInvestigationMatrix(rows) {
+      const headers = ['timestamp', 'modelRef', 'promptVariant', 'reasoningMode', 'opencodeVariant', 'opencodeThinking', 'runId', 'expectedAttack', 'runCategories', 'predictedAttack', 'finalAnswer', 'scoreStatus', 'durationMetricsExcluded', 'durationMetricsExclusionReason', 'durationSeconds', 'workspaceLockWaitSeconds', 'workspacePreparationSeconds', 'openCodeSessionSeconds', 'postprocessingSeconds', 'modelStepSeconds', 'toolExecutionSeconds', 'modelCallCount', 'toolCallCount', 'estimatedProcessingSeconds', 'inputTokenCount', 'outputTokenCount', 'reasoningTokenCount', 'reasoningTokenShare', 'reasoningTokenCountSource', 'cacheReadTokenCount', 'providerCacheReadTokenCount', 'cacheWriteTokenCount', 'totalTokenCount', 'tokenCountSource', 'openCodeCostUsd', 'tokenCostSource', 'outputDirectory'];
+      return table(headers, rows.map((row) => headers.map((header) => header === 'modelRef' ? modelDisplayName(row.modelRef, [row]) : (row[header] || ''))));
+    }
+    function applyMatrixFilter() {
+      const filter = document.getElementById('matrix-filter');
+      const tableRows = document.querySelectorAll('#investigation-matrix tbody tr');
+      const query = (filter?.value || '').toLowerCase();
+      for (const row of tableRows) {
+        row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+      }
+    }
+    function updateDashboard() {
+      const rows = selectedRows();
+      const batchRows = selectedBatches();
+      const durationRows = durationIncludedRows(estimatedDurationRows(rows, batchRows));
+      const excludedRows = durationExcludedRows(estimatedDurationRows(rows, batchRows));
+      document.getElementById('selection-summary').textContent = `${selectedCategoryIds.size} selected categor${selectedCategoryIds.size === 1 ? 'y' : 'ies'}, ${selectedModelCount(rows)} selected model(s), ${batchRows.length} selected batch(es), ${rows.length} selected investigations.`;
+      document.getElementById('overview-cards').innerHTML = renderCards(rows, batchRows, durationRows);
+      document.getElementById('overview-model-ranking').innerHTML = renderModelTotals(rows, batchRows);
+      document.getElementById('key-metrics-content').innerHTML = renderKeyMetrics();
+      document.getElementById('models-legend').innerHTML = statusLegend();
+      document.getElementById('model-prompt-matrix').innerHTML = renderModelPromptMatrix(rows);
+      document.getElementById('model-totals').innerHTML = renderModelTotals(rows, batchRows);
+      document.getElementById('variants-legend').innerHTML = statusLegend();
+      document.getElementById('prompt-variant-totals').innerHTML = aggregateTable(rows, (row) => row.promptVariant, 'Prompt Variant');
+      document.getElementById('attacks-legend').innerHTML = statusLegend();
+      document.getElementById('attack-totals').innerHTML = renderAttackTotals(rows);
+      document.getElementById('model-attack-matrix').innerHTML = renderModelAttackMatrix(rows);
+      document.getElementById('prompt-attack-matrix').innerHTML = renderPromptAttackMatrix(rows);
+      document.getElementById('category-comparison').innerHTML = renderCategoryComparison(rows);
+      document.getElementById('confusion-matrix').innerHTML = renderConfusionMatrix(rows);
+      document.getElementById('confusion-pairs').innerHTML = renderConfusionPairs(rows);
+      document.getElementById('duration-calls-model-prompt').innerHTML = renderDurationModelPrompt(durationRows, 'modelCallCount', 2, 'calls');
+      document.getElementById('duration-calls-model-attack').innerHTML = renderDurationModelAttack(durationRows, 'modelCallCount', 2, 'calls');
+      document.getElementById('duration-calls-podium').innerHTML = renderDurationLeaderboards(durationRows, 'modelCallCount', 2, 'calls');
+      document.getElementById('duration-time-model-prompt').innerHTML = renderDurationModelPrompt(durationRows, 'filteredEstimatedProcessingSeconds', 2, 's');
+      document.getElementById('duration-time-model-attack').innerHTML = renderDurationModelAttack(durationRows, 'filteredEstimatedProcessingSeconds', 2, 's');
+      document.getElementById('duration-time-podium').innerHTML = renderDurationLeaderboards(durationRows, 'filteredEstimatedProcessingSeconds', 2, 's');
+      document.getElementById('duration-filter-summary').textContent = `${durationRows.length} investigations included in duration averages, ${excludedRows.length} excluded. Time per request still uses selected batch wall time and all selected batch model calls.`;
+      document.getElementById('duration-histograms').innerHTML = renderDurationHistograms(estimatedDurationRows(rows, batchRows));
+      bindHistogramDetails();
+      document.getElementById('token-cost-cards').innerHTML = renderTokenCostCards(rows);
+      document.getElementById('token-model-table').innerHTML = renderTokenGroupTable(rows, modelKey, (key, items) => modelDisplayName(items[0]?.modelRef || key, items), 'Model');
+      document.getElementById('token-prompt-table').innerHTML = renderTokenGroupTable(rows, (row) => row.promptVariant, (key) => key, 'Prompt Variant');
+      document.getElementById('token-batch-table').innerHTML = renderTokenBatchTable(batchRows);
+      document.getElementById('long-run-summary').innerHTML = renderLongRunSummary(rows, durationRows);
+      document.getElementById('long-run-table').innerHTML = renderLongRunTable(excludedRows);
+      document.getElementById('long-run-model-attack').innerHTML = renderDurationModelAttack(excludedRows, 'modelCallCount', 2, 'calls');
+      document.getElementById('batch-table').innerHTML = renderBatches(batchRows);
+      document.getElementById('investigation-matrix').innerHTML = renderInvestigationMatrix(rows);
+      applyMatrixFilter();
+      renderCategorySelector();
+      renderModelSelector();
+    }
+    function syncDurationControls() {
+      const minNumber = document.getElementById('duration-min-calls');
+      const maxNumber = document.getElementById('duration-max-calls');
+      const minSlider = document.getElementById('duration-min-slider');
+      const maxSlider = document.getElementById('duration-max-slider');
+      const checkbox = document.getElementById('duration-exclude-no-conclusion');
+      for (const element of [minNumber, maxNumber, minSlider, maxSlider]) {
+        element.max = String(maxObservedModelCalls);
+      }
+      minNumber.value = String(durationMinCalls);
+      maxNumber.value = String(durationMaxCalls);
+      minSlider.value = String(durationMinCalls);
+      maxSlider.value = String(durationMaxCalls);
+      checkbox.checked = durationExcludeNoConclusion;
+    }
+    function setDurationRange(minValue, maxValue) {
+      durationMinCalls = Math.max(0, Math.min(Number(minValue) || 0, maxObservedModelCalls));
+      durationMaxCalls = Math.max(0, Math.min(Number(maxValue) || 0, maxObservedModelCalls));
+      if (durationMinCalls > durationMaxCalls) {
+        [durationMinCalls, durationMaxCalls] = [durationMaxCalls, durationMinCalls];
+      }
+      syncDurationControls();
+      updateDashboard();
+    }
+    selectedBatchKeys = new Set();
+    renderPricingPresetOptions();
+    syncDurationControls();
+    document.getElementById('model-picker-toggle').addEventListener('click', () => {
+      document.getElementById('model-picker').classList.toggle('open');
+    });
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      applyTheme(document.body.dataset.theme === 'light' ? 'dark' : 'light');
+    });
+    document.getElementById('select-all-models').addEventListener('click', () => {
+      selectedBatchKeys = new Set(selectableBatchKeys());
+      updateDashboard();
+    });
+    document.getElementById('clear-models').addEventListener('click', () => {
+      selectedBatchKeys = new Set();
+      updateDashboard();
+    });
+    document.getElementById('model-sort-mode').addEventListener('change', (event) => {
+      modelSortMode = event.target.value;
+      updateDashboard();
+    });
+    document.getElementById('pricing-preset-select').addEventListener('change', (event) => {
+      applyPricingPreset(event.target.value);
+    });
+    for (const button of document.querySelectorAll('[data-param-preset]')) {
+      button.addEventListener('click', () => {
+        const preset = button.dataset.paramPreset;
+        const allModels = modelSummaries().map((item) => item.key);
+        const allBatchKeys = selectableBatchKeys();
+        const matchedModels = new Set(allModels.filter((modelRef) => modelMatchesParamPreset(modelRef, preset)));
+        selectedBatchKeys = new Set(allBatchKeys.filter((key) => {
+          const row = batches.find((batch) => batchKey(batch) === key) || investigations.find((item) => batchKey(item) === key);
+          return row && matchedModels.has(modelKey(row));
+        }));
+        updateDashboard();
+      });
+    }
+    document.getElementById('select-all-categories').addEventListener('click', () => {
+      selectedCategoryIds = new Set(runCategories.map((category) => category.id));
+      updateDashboard();
+    });
+    document.getElementById('clear-categories').addEventListener('click', () => {
+      selectedCategoryIds = new Set();
+      updateDashboard();
+    });
+    for (const button of document.querySelectorAll('.tabs button')) {
+      button.addEventListener('click', () => {
+        for (const item of document.querySelectorAll('.tabs button')) item.classList.toggle('active', item === button);
+        for (const panel of document.querySelectorAll('.tab-panel')) panel.classList.toggle('active', panel.id === button.dataset.tab);
+      });
+    }
+    document.getElementById('matrix-filter').addEventListener('input', applyMatrixFilter);
+    document.getElementById('duration-exclude-no-conclusion').addEventListener('change', (event) => {
+      durationExcludeNoConclusion = event.target.checked;
+      updateDashboard();
+    });
+    for (const id of ['duration-min-calls', 'duration-min-slider']) {
+      document.getElementById(id).addEventListener('input', (event) => {
+        setDurationRange(event.target.value, durationMaxCalls);
+      });
+    }
+    for (const id of ['duration-max-calls', 'duration-max-slider']) {
+      document.getElementById(id).addEventListener('input', (event) => {
+        setDurationRange(durationMinCalls, event.target.value);
+      });
+    }
+    for (const id of ['cost-input', 'cost-cache-read', 'cost-cache-write', 'cost-output']) {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById('pricing-preset-select').value = '';
+        document.getElementById('pricing-preset-note').textContent = manualPricingConfigured(costRates())
+          ? 'Manual pricing: edit the token price fields directly.'
+          : 'No pricing selected. Choose a preset or enter at least one non-zero rate to estimate cost.';
+        updateDashboard();
+      });
+    }
+    document.getElementById('pricing-preset-note').textContent = 'No pricing selected. Choose a preset or enter at least one non-zero rate to estimate cost.';
+    updateDashboard();
+  </script>
+</body>
+</html>
