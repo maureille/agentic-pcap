@@ -14,8 +14,8 @@
       <a class="brand" href="./">Agentic PCAP Benchmark</a>
       <nav class="site-nav" aria-label="Project links">
         <a href="./" aria-current="page">Home</a>
-        <a href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Dataset ↗</a>
-        <a href="https://github.com/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Code ↗</a>
+        <a class="service-link service-huggingface" href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Dataset ↗</a>
+        <a class="service-link service-github" href="https://github.com/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Code ↗</a>
       </nav>
     </div>
   </header>
@@ -141,14 +141,14 @@
       <div class="resource-list">
         <a class="resource-link" href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">
           <span>
-            <strong>Hugging Face dataset</strong>
+            <strong class="resource-title service-link service-huggingface">Hugging Face dataset</strong>
             <span>Canonical research release: PCAPs, sessions, metadata, configurations, and citation.</span>
           </span>
           <span aria-hidden="true">↗</span>
         </a>
         <a class="resource-link" href="https://github.com/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">
           <span>
-            <strong>GitHub repository</strong>
+            <strong class="resource-title service-link service-github">GitHub repository</strong>
             <span>Benchmark code, orchestration, scoring, dashboards, and reproduction guide.</span>
           </span>
           <span aria-hidden="true">↗</span>
@@ -162,8 +162,12 @@
         <article class="author">
           <h3>
             Matthieu Aureille
-            <a class="author-links" href="https://orcid.org/0009-0004-2819-9194" target="_blank" rel="noopener noreferrer">ORCID</a>
+            <a class="author-links service-link service-orcid" href="https://orcid.org/0009-0004-2819-9194" target="_blank" rel="noopener noreferrer" aria-label="View Matthieu Aureille's ORCID record">ORCID</a>
+            <a class="author-links service-link service-linkedin" href="https://www.linkedin.com/in/aureille/" target="_blank" rel="noopener noreferrer" aria-label="View Matthieu Aureille's LinkedIn profile">LinkedIn</a>
           </h3>
+          <p class="author-contact">
+            <a href="mailto:matthieu@aureille.org"><span class="email-icon" aria-hidden="true">✉︎</span>matthieu@aureille.org</a>
+          </p>
           <p>
             Department of Computer Systems, Faculty of Information Technology,
             Czech Technical University in Prague; and Télécom Saint-Étienne,
@@ -173,13 +177,47 @@
         <article class="author">
           <h3>
             Jan Fesl
-            <a class="author-links" href="https://orcid.org/0000-0001-7192-4460" target="_blank" rel="noopener noreferrer">ORCID</a>
+            <a class="author-links service-link service-orcid" href="https://orcid.org/0000-0001-7192-4460" target="_blank" rel="noopener noreferrer" aria-label="View Jan Fesl's ORCID record">ORCID</a>
           </h3>
+          <p class="author-contact">
+            <a href="mailto:jan.fesl@fit.cvut.cz"><span class="email-icon" aria-hidden="true">✉︎</span>jan.fesl@fit.cvut.cz</a>
+          </p>
           <p>
             Department of Computer Systems, Faculty of Information Technology,
             Czech Technical University in Prague.
           </p>
         </article>
+      </div>
+    </section>
+
+    <section class="landing-section section-grid" aria-labelledby="citation-title">
+      <h2 id="citation-title">Suggested citation</h2>
+      <div class="citation-panel">
+        <p class="citation-guidance">
+          If you use this benchmark, cite the canonical dataset release and
+          reference the code repository.
+        </p>
+        <p class="citation-entry">
+          M. Aureille and J. Fesl, “Agentic LLMs for Network Attack Detection,”
+          version 1.0.0, Hugging Face dataset, 2026. [Online]. Available:
+          <a href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">https://huggingface.co/datasets/maureille/agentic-pcap</a>
+        </p>
+        <div class="citation-links" aria-label="Citation resources">
+          <a class="service-link service-huggingface" href="https://huggingface.co/datasets/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Dataset ↗</a>
+          <a class="service-link service-github" href="https://github.com/maureille/agentic-pcap" target="_blank" rel="noopener noreferrer">Code repository ↗</a>
+          <a class="service-link service-github" href="https://github.com/maureille/agentic-pcap/blob/main/CITATION.cff" target="_blank" rel="noopener noreferrer">Citation metadata ↗</a>
+        </div>
+        <details class="citation-bibtex">
+          <summary>BibTeX</summary>
+          <pre><code>@misc{aureille2026agentic,
+  author       = {Matthieu Aureille and Jan Fesl},
+  title        = {Agentic LLMs for Network Attack Detection},
+  year         = {2026},
+  howpublished = {Hugging Face dataset},
+  note         = {Version 1.0.0},
+  url          = {https://huggingface.co/datasets/maureille/agentic-pcap}
+}</code></pre>
+        </details>
       </div>
     </section>
 
