@@ -7,7 +7,8 @@ import csv
 import re
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from .paths import PROJECT_ROOT
+
 DEFAULT_MAPPING_PATH = PROJECT_ROOT / "config" / "benchmark_runs.csv"
 ATTACK_RE = re.compile(r"^(?:Attack\s*)?([1-9]|10|11)(?:\s+detected)?$", re.IGNORECASE)
 NO_ATTACK_LABEL = "No attack detected"

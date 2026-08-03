@@ -1,28 +1,49 @@
 # Fresh-machine execution guide
 
-This guide runs vLLM on a Debian or Ubuntu host and the benchmark agent inside
-a Kali Linux container. The container reaches host vLLM and SSH through the
-host network; no tunnel or port forwarding is needed.
+This guide prepares a Debian or Ubuntu host for vLLM and runs benchmark
+investigations inside a Kali Linux container.
+
+```mermaid
+flowchart LR
+    subgraph host["Host — steps 1–7"]
+        check["Check disk and GPU"] --> install["Install Docker and vLLM"]
+        install --> configure["Configure one model and SSH"]
+        configure --> container["Build and start Kali"]
+    end
+
+    subgraph kali["Kali container — steps 8–12"]
+        verify["Verify tools and host access"] --> pcaps["Download and verify PCAPs"]
+        pcaps --> validate["Validate local models"]
+        validate --> run["Run benchmark"]
+        run --> dashboard["Build dashboard"]
+    end
+
+    container --> verify
+```
+
+The container uses the host network to reach vLLM and SSH; no tunnel or port
+forwarding is required.
 
 Run host-side commands from a root shell. If necessary, enter one with
 `sudo -i`.
 
 ## Before you start
 
-The repository contains two orchestrator configurations:
+| File | Purpose | Action |
+|---|---|---|
+| `config/benchmark_orchestrator.json` | Records the study environment | Leave unchanged |
+| `config/benchmark_orchestrator.local.json` | Defines the current machine | Adapt before execution |
 
-- `config/benchmark_orchestrator.json` records the study environment.
-- `config/benchmark_orchestrator.local.json` is the generic configuration to
-  adapt for your machine.
+Selected model commands cannot contain `REPLACE_*` markers. GPU indexes,
+tensor parallelism, context length, batching, and memory use must match the
+selected model, hardware, driver, and vLLM release.
 
-The local file deliberately contains `REPLACE_*` markers. GPU indexes, tensor
-parallelism, context length, batching, and memory use must match the selected
-model, hardware, driver, and vLLM release. The orchestrator will not start a
-model while one of these markers remains in its command.
+> [!WARNING]
+> The agent runs shell commands without confirmation. Use a disposable machine
+> without personal data or unrelated credentials.
 
-The agent runs shell commands without confirmation. Use a disposable machine
-without personal data or unrelated credentials. The PCAPs occupy 73.33 GiB;
-allow additional disk space for model weights, sessions, and Docker.
+The PCAPs occupy 73.33 GiB. Allow additional disk space for model weights,
+sessions, and Docker.
 
 ## 1. Check the host
 
@@ -145,12 +166,10 @@ For each model you plan to use, replace:
 | `REPLACE_BATCHED_TOKENS` | Maximum batched tokens |
 | `REPLACE_CONCURRENT_SEQUENCES` | Maximum simultaneous vLLM sequences |
 
-Also review the model ID, data type or quantization, parsers, chat template,
-and any flags that may have changed in the installed vLLM release. The file
-starts with one benchmark worker and one active batch; increase concurrency
-only after the first successful run.
-
-Unused model commands may keep their markers, but do not select those models.
+Review the selected model ID, data type or quantization, parsers, chat template,
+and flags against the installed vLLM release. Start with one benchmark worker
+and one active batch. Unused model commands may retain their markers, but do
+not select those models.
 
 Check the JSON after editing:
 
@@ -158,7 +177,8 @@ Check the JSON after editing:
 python3 -m json.tool config/benchmark_orchestrator.local.json >/dev/null
 ```
 
-Keep `config/benchmark_orchestrator.json` unchanged as the study record.
+Keep `config/benchmark_orchestrator.json` unchanged as the study record. Step
+10 performs a one-capture validation.
 
 ## 6. Configure container-to-host SSH
 
@@ -192,8 +212,7 @@ ssh \
 ```
 
 Do not reuse a personal SSH key. The benchmark container can use this key to
-run commands on the host. Key authentication is used, so
-`BENCHMARK_VLLM_SSH_PASSWORD` remains unset.
+run commands on the host.
 
 ## 7. Build and start Kali
 
@@ -280,8 +299,14 @@ sha256sum --check SHA256SUMS
 cd /workspace
 ```
 
-Create the workspaces expected by the runner. Relative links remain valid on
-both the host and inside Kali:
+The runner uses one linked workspace per capture:
+
+```mermaid
+flowchart LR
+    release["Hugging Face dataset"] -->|"download and checksum"| files["dataset/data/pcaps/run*.pcap"]
+    files -->|"relative links"| workspaces["pcap-env/pcap-env-{id}/run{id}.pcap"]
+    workspaces --> runner["Benchmark runner"]
+```
 
 ```bash
 mkdir -p pcap-env
@@ -302,7 +327,20 @@ find pcap-env -type l -name '*.pcap' | wc -l
 find pcap-env -xtype l -print
 ```
 
-## 10. Test one local model
+## 10. Validate one local model
+
+```mermaid
+flowchart LR
+    port["Confirm port 8016 is free"] --> screen["Open a persistent screen session"]
+    screen --> capture["Start one capture with one model"]
+    capture --> endpoint["Check /v1/models while vLLM is running"]
+    endpoint --> outcome{"Run succeeds?"}
+    outcome -- "No" --> adjust["Adjust local model settings"]
+    adjust --> port
+    outcome -- "Yes" --> another{"Another local model?"}
+    another -- "Yes" --> capture
+    another -- "No" --> full["Run the full queue in step 11"]
+```
 
 Port 8016 must be free before the orchestrator starts vLLM. This command should
 print nothing:
@@ -344,7 +382,7 @@ docker exec -it agentic-pcap-bench bash
 screen -r benchmark
 ```
 
-Test each local model separately before creating a larger queue.
+Validate each local model separately before creating a larger queue.
 
 ## 11. Run the benchmark
 
@@ -364,14 +402,12 @@ offer to resume the state saved under `runs/_orchestrator/`.
 
 ## 12. Results
 
-Individual investigations are stored under:
-
-```text
-runs/<provider>--<model>/<timestamp>/<prompt>/<reasoning>/run<id>/
+```mermaid
+flowchart TD
+    runs["runs/"] --> investigations["{provider}--{model}/{timestamp}/{prompt}/{reasoning}/run{id}/<br/>Individual investigations"]
+    runs --> orchestration["_orchestrator/<br/>State and logs"]
+    runs --> summaries["_summaries/<br/>Aggregate CSV files and dashboard"]
 ```
-
-Orchestrator logs are under `runs/_orchestrator/`; aggregate CSV files and the
-dashboard are under `runs/_summaries/`.
 
 Rebuild the dashboard inside Kali:
 

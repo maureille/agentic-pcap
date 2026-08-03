@@ -7,7 +7,8 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from .paths import PROJECT_ROOT
+
 PCAP_ROOT = PROJECT_ROOT / "pcap-env"
 PCAP_FILENAME_PLACEHOLDER = "{{PCAP_FILENAME}}"
 PCAP_SUFFIXES = {".pcap", ".pcapng"}

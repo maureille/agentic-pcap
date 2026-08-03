@@ -6,152 +6,125 @@
 > **Which packet-analysis queries will it choose, and can it remain effective
 > when the same traffic is surrounded by much more background activity?**
 
-This project evaluates autonomous network-traffic investigation with agentic
-LLMs. Given only the path to a packet-capture (PCAP) file and natural-language
-descriptions of 11 possible attacks, an OpenCode agent selects and executes its
-own packet-analysis queries, adapts them to successive observations, and
-returns one capture-level decision. The model receives no precomputed packet
-features or traffic summary.
+This project evaluates whether a tool-using LLM can identify an attack directly
+from a raw packet capture and how its investigation changes under heavier
+benign background traffic. Each investigation starts with a PCAP path and
+generic descriptions of 11 possible attacks. The model receives no precomputed
+packet features or traffic summary.
 
-## Start with the complete research release
+## Benchmark at a glance
 
-The
-[**Hugging Face dataset and artifact page**](https://huggingface.co/datasets/maureille/agentic-pcap)
-is the canonical project page. It provides the complete experimental
-description, 44 PCAPs, all 4,752 recorded investigations, prompt variants,
-model configurations, aggregate results, licensing information, and citation
-metadata.
+```mermaid
+flowchart TB
+    low["Low background<br/>11 attack captures + 11 benign captures"] --> matrix
+    high["Generated high background<br/>11 attack captures + 11 benign captures"] --> matrix
+    prompts["6 prompt variants<br/>generic labels and observable descriptions"] --> matrix
+    configurations["18 model/reasoning configurations"] --> matrix
 
-This GitHub repository focuses on the MIT-licensed implementation and
-reproduction workflow. For the interactive result tables, figures, and session
-dashboard, start from the
-[GitHub Pages results portal](https://maureille.github.io/agentic-pcap/).
+    matrix["44 PCAPs × 6 prompts × 18 configurations<br/>4,752 completed investigations"]
+    matrix -->|"PCAP path; no precomputed features"| agent["Tool-using OpenCode agent"]
 
-The benchmark compares two traffic conditions:
+    agent -->|"selects a query"| tools["Packet-analysis and shell tools"]
+    tools -->|"returns observations"| agent
 
-- **Low background traffic:** captures contain only the scenario traffic and
-  the testbed's normal idle activity. No extra background traffic is generated.
-- **Generated high background traffic:** the same type of scenario is combined
-  with substantially more automatically generated benign traffic.
-
-Each condition contains 11 attack captures and 11 benign captures.
-
-**44 PCAPs · 11 attack classes · 6 prompt variants · 18 model/reasoning
-configurations · 4,752 complete agent investigations**
-
-The release preserves complete investigation trajectories, not only final
-predictions, so that query selection, tool use, observations, prompt guidance,
-failure modes, and token consumption can be examined.
-
-## Explore the results
-
-The
-[GitHub Pages results portal](https://maureille.github.io/agentic-pcap/)
-is the single web entry point for the interactive benchmark results and the
-full 4,752-session dashboard. It presents the result tables, all seven study
-figures, model comparisons, and links to the detailed session explorer without
-requiring a download.
-
-An accompanying manuscript by Matthieu Aureille and Jan Fesl has been submitted
-for peer review. It is not currently public; a link will be added when a public
-version becomes available.
-
-## Repository contents
-
-| Path | Contents |
-|---|---|
-| `config/` | Capture labels, study settings, and the generic local orchestration template |
-| `docker/` | Kali rolling image with the packet-analysis and agent tools |
-| `docs/` | GitHub Pages landing page, interactive results, figures, and session dashboard |
-| `prompts/` | The six prompt variants used in the study |
-| `scripts/*.py` | Stable command-line entry points |
-| `scripts/agentic_pcap/` | Benchmark, session, reporting, and orchestration implementation |
-| `reproducibility/` | Recorded software, model, and testbed metadata |
-| `vllm_parsers/` | Pinned third-party Gemma 4 chat-template mirrors |
-| `LICENSES/` | License texts for redistributed third-party files |
-| `pyproject.toml` | Python formatting and lint configuration |
-| `opencode.json` | Example OpenCode provider configuration |
-| `RUNBOOK.md` | Fresh Debian/Ubuntu setup and execution guide |
-
-The generated prompt files are retained exactly as used in the experiment. In
-that text, “anonymized attacks” means that attack names were hidden behind
-generic labels; it does not refer to packet-data anonymization.
-
-## Architecture
-
-The files directly under `scripts/` are small command-line entry points. The
-benchmark logic is organized into focused modules under
-`scripts/agentic_pcap/`.
-
-```text
-configuration + prompts + one PCAP path
-                  ↓
-          benchmark runner
-                  ↓
-   workspace - OpenCode - session export
-                  ↓
-       retained run artifacts
-                  ↓
-       scoring and reporting
-                  ↓
-          CSVs + dashboards
+    agent --> decision["One capture-level decision"]
+    agent --> trace["Complete investigation trajectory"]
+    decision --> results["Scoring and aggregate results"]
+    trace --> dashboard["Session dashboard"]
 ```
 
-| Modules | Responsibility |
+## Data and results
+
+| Resource | Contents |
 |---|---|
-| `runs`, `workspace` | Capture mappings, prompt injection, managed paths, and cleanup |
-| `opencode`, `session_render` | OpenCode processes, session recovery, final answers, and retained HTML/Markdown exports |
-| `matrix`, `results` | Execution, parallel scheduling, repair/resume, scoring, and batch metadata |
-| `reporting`, `dashboard`, `variant_report` | Aggregate metrics, CSV output, and self-contained dashboards |
-| `orchestration_config`, `orchestration_remote`, `orchestration` | Typed configuration, SSH/vLLM lifecycle, queue state, and interactive execution |
+| [Hugging Face dataset and artifact page](https://huggingface.co/datasets/maureille/agentic-pcap) | Canonical release with the 44 PCAPs, all 4,752 investigation trajectories, prompt variants, model configurations, aggregate results, licensing information, and citation metadata |
+| [Interactive results portal](https://maureille.github.io/agentic-pcap/) | Result tables, seven study figures, model comparisons, and the complete session dashboard |
 
-`scripts/orchestrate_benchmarks.py` is optional and is used when remote vLLM
-servers need to be started and stopped around benchmark batches. Capture labels
-are defined in `config/benchmark_runs.csv`; the exact prompt text is generated
-by `prompts/prompt_variants.py`. The committed `docs/index.html` is the
-short project landing page. `docs/results/` contains the interactive
-results site, while `docs/dashboard/` contains the self-contained
-dashboard generated from the complete released sessions.
+This repository contains the MIT-licensed implementation and reproduction
+workflow. The accompanying manuscript by Matthieu Aureille and Jan Fesl has
+been submitted for peer review; a public link will be added when available.
 
-## Setup and execution
+## Dataset coverage
 
-The Python benchmark implementation uses only the standard library. Live
-investigations additionally require OpenCode, TShark, `tcpdump`, common Unix
-tools, the 44 PCAP workspaces, and at least one configured model provider.
+| Traffic condition | Capture composition |
+|---|---|
+| Low background | Scenario traffic and normal testbed idle activity, without generated background traffic |
+| Generated high background | The same type of scenario combined with substantially more automatically generated benign traffic |
 
-The agents execute unrestricted shell commands. Run them only in an isolated
-container or disposable virtual machine, never in a personal working
-directory.
+Each condition contains 11 attack captures and 11 benign captures. Every
+capture has one fixed expected output.
 
-The historical vLLM launch commands record the study environment and are not
-portable deployment presets. The file
-`config/benchmark_orchestrator.local.json` provides a generic starting
-template without fixed GPU counts or memory values. Before starting a local
-model, replace its explicit `REPLACE_*` values for the actual accelerator,
-VRAM, driver, model weights, and installed vLLM release. The two referenced
-Gemma 4 templates are mirrored under `vllm_parsers/`.
+### Attack classes
 
-The complete, copyable Debian/Ubuntu procedure, including Docker, the Kali
-container, PCAP download and verification, dedicated SSH access, hardware
-adaptation, one-model validation, orchestration, recovery, and dashboard
-generation is in the [fresh-machine execution guide](RUNBOOK.md).
+The table provides a reader-facing interpretation of the generic benchmark
+labels. Underlying attack names, scan names, and tool names were not shown to
+the LLM. Prompts used only `Attack 1` through `Attack 11` and described
+observable traffic characteristics.
 
-The released sessions, final answers, and prebuilt dashboards are available on
-Hugging Face under `artifacts/primary_runs/`.
+In the generated prompt files, “anonymized attacks” means that attack names
+were replaced by generic labels; the packet data itself was not anonymized.
 
-## Experimental protocol
+| Benchmark label | Indicative underlying class (not shown to the LLM) |
+|---|---|
+| Attack 1 | TCP ACK flood using IP fragmentation |
+| Attack 2 | ARP spoofing |
+| Attack 3 | DNS flood |
+| Attack 4 | FIN scan |
+| Attack 5 | ICMP fragmentation flood |
+| Attack 6 | NULL scan |
+| Attack 7 | TCP SYN port scan (`nmap -sS`) |
+| Attack 8 | Slowloris |
+| Attack 9 | UDP fragmentation flood |
+| Attack 10 | UDP scan |
+| Attack 11 | Xmas scan |
 
-- 44 PCAPs: 22 attack and 22 benign captures;
-- low and generated high background-traffic conditions;
-- 11 attack classes presented under generic labels;
-- six prompt variants;
-- one fixed expected output per capture;
-- 4,752 completed investigations across the 18 configurations reported in the
-  accompanying study.
+## Repository guide
 
-No sampling or seed override was applied; each runtime or provider used its
-recorded default configuration. Exact model and environment information is
-retained under `reproducibility/`.
+| Goal | Start here |
+|---|---|
+| Reproduce the benchmark | [`RUNBOOK.md`](RUNBOOK.md) |
+| Understand the implementation | [`scripts/README.md`](scripts/README.md) |
+| Inspect benchmark configuration and prompt variants | [`config/`](config/) and [`prompts/`](prompts/) |
+| Review model, software, testbed, and parser metadata | [`reproducibility/`](reproducibility/) and [`vllm_parsers/`](vllm_parsers/) |
+| Explore generated figures and dashboards | [`docs/`](docs/) |
+
+## Implementation flow
+
+```mermaid
+flowchart LR
+    entry["scripts/*.py<br/>command-line entry points"] --> benchmark["benchmark/<br/>execute · schedule · resume"]
+    entry --> reporting["reporting/<br/>score · aggregate · publish"]
+    entry --> orchestration["orchestration/<br/>optional remote model lifecycle"]
+
+    sources["config/ · prompts/ · PCAP workspaces"] --> benchmark
+    orchestration --> benchmark
+    benchmark --> artifacts["Retained run artifacts"]
+    artifacts --> reporting
+    reporting --> outputs["CSVs · figures · dashboards"]
+```
+
+Shared path, workspace, OpenCode, rendering, and result utilities live directly
+under `scripts/agentic_pcap/`. The complete internal module map is documented
+in [`scripts/README.md`](scripts/README.md).
+
+## Reproduce the benchmark
+
+The Python implementation uses only the standard library. Live investigations
+also require OpenCode, TShark, `tcpdump`, common Unix tools, the PCAP
+workspaces, and a configured model provider.
+
+> [!WARNING]
+> The agent executes unrestricted shell commands. Run it only in an isolated
+> container or disposable virtual machine.
+
+Follow the [fresh-machine execution guide](RUNBOOK.md) for Debian/Ubuntu setup,
+hardware-specific vLLM configuration, execution, recovery, and dashboard
+generation. Historical launch commands document the study environment;
+`config/benchmark_orchestrator.local.json` is the template for a new machine.
+
+No sampling or seed override was applied. Exact runtime metadata is retained
+under [`reproducibility/`](reproducibility/), and prebuilt sessions and
+dashboards are available from the canonical Hugging Face release.
 
 ## Citation
 
@@ -186,22 +159,11 @@ in `CITATION.cff`.
 
 This project uses separate licenses for its software and data components:
 
-- **Software - MIT.** The benchmark runner, orchestration and scoring scripts,
-  prompt-generation code, dashboard-generation code, and GitHub Pages
-  presentation software are licensed under the MIT License. See `LICENSE` for
-  the complete terms.
-- **Mirrored chat templates - Apache 2.0.** The two third-party Gemma 4 Jinja
-  templates under `vllm_parsers/` retain their upstream Apache-2.0 license and
-  are outside this repository's MIT grant. Their immutable sources and hashes
-  are recorded in `vllm_parsers/README.md`; the license text is in
-  `LICENSES/Apache-2.0.txt`.
-- **Dataset and experimental artifacts - CC BY 4.0.** The PCAP files, capture
-  metadata, natural-language attack descriptions, submitted prompt content,
-  recorded agent sessions, final decisions, aggregate result tables, figures,
-  and benchmark data embedded in the GitHub Pages site are licensed under the
-  [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).
-  The complete dataset license is provided with the
-  [Hugging Face dataset](https://huggingface.co/datasets/maureille/agentic-pcap).
+| Component | License | Coverage |
+|---|---|---|
+| Software | [MIT](LICENSE) | Benchmark, orchestration, scoring, prompt-generation, dashboard-generation, and GitHub Pages presentation code |
+| Mirrored Gemma 4 templates | [Apache 2.0](LICENSES/Apache-2.0.txt) | The two third-party Jinja templates under `vllm_parsers/`; immutable sources and hashes are recorded in [`vllm_parsers/README.md`](vllm_parsers/README.md) |
+| Dataset and experimental artifacts | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | PCAPs, capture metadata, attack descriptions, submitted prompts, sessions, decisions, tables, figures, and embedded benchmark data; the complete license is provided with the [Hugging Face dataset](https://huggingface.co/datasets/maureille/agentic-pcap) |
 
 ### Attribution and redistribution
 

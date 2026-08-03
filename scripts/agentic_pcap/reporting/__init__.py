@@ -1,0 +1,233 @@
+"""Build benchmark CSV metrics and dashboards from run artifacts.
+
+The package keeps the original ``agentic_pcap.reporting`` import surface while
+the implementation is divided by reporting responsibility.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ..paths import PROJECT_ROOT
+from .aggregates import (
+    aggregate_metrics,
+    aggregate_rows,
+    attack_average_rows,
+    average,
+    model_rows,
+    status_summary,
+    thinking_mode_tables,
+    variant_mode_average_rows,
+)
+from .artifacts import (
+    artifact_batch_record,
+    artifact_run_directories,
+    artifact_task_record,
+    final_answer_for_run,
+    final_answer_from_export,
+    infer_opencode_thinking,
+    infer_opencode_variant,
+    model_output_parts,
+    run_id_from_dir,
+    run_id_value,
+    score_answer,
+)
+from .cli import build_parser, main
+from .config import (
+    CONFIG_REPOSITORY_URL,
+    PROMPT_VARIANT_ROOT,
+    RUN_ROOT,
+    UNLABELED_RUN_CATEGORY,
+    available_prompt_variants,
+    canonical_model_identity,
+    canonical_model_ref,
+    categories_for_run,
+    configure_paths,
+    expand_category_run,
+    expected_scope,
+    normalize_param_count,
+    normalize_price,
+    prompt_variant_sort_key,
+    read_model_metadata,
+    read_pricing_presets,
+    read_run_categories,
+)
+from .dashboard import render_dashboard
+from .formatting import (
+    csv_value,
+    number,
+    numeric,
+    pct,
+    portable_relative_path,
+    prompt_sort_key,
+    read_json,
+    resolve_path,
+    run_sort_key,
+)
+from .output import (
+    build_matrix_rows,
+    clean_output_dir,
+    default_output_dir,
+    matrix_group_key,
+    matrix_group_sort_key,
+    write_csv,
+    write_prompt_variant_summaries,
+)
+from .pipeline import collect_records, rebuild_outputs
+from .rows import batch_row, investigation_row, predicted_attack_label
+from .schemas import (
+    AGGREGATE_METRIC_FIELDS,
+    ATTACK_FIELDS,
+    BATCH_FIELDS,
+    BATCH_TIME_FIELDS,
+    INVESTIGATION_FIELDS,
+    MODEL_FIELDS,
+    PREFIX_COLUMNS,
+    PROMPT_VARIANT_FIELDS,
+    REASONING_MODE_FIELDS,
+    REASONING_MODE_ORDER,
+    SINGLE_MODE_FIELDS,
+    STATUS_SUMMARY_FIELDS,
+    THINKING_COMPARISON_FIELDS,
+    TIME_FIELDS,
+    TOKEN_FIELDS,
+    VARIANT_MODE_FIELDS,
+)
+from .tokens import (
+    COMMERCIAL_TOKEN_PROVIDERS,
+    THINKING_BLOCK_PATTERN,
+    commercial_token_provider,
+    derived_token_counts_from_steps,
+    empty_counts,
+    empty_token_count_row,
+    empty_token_summary,
+    export_reasoning_text_share,
+    iter_export_parts,
+    token_counts_from_export,
+    token_counts_from_payload,
+    token_int,
+    update_token_summary,
+    usable_provider_cost,
+)
+from .variant_report import render_html as render_variant_html
+
+_MUTABLE_CONFIG_EXPORTS = {
+    "EXPECTED_ANSWERS",
+    "EXPECTED_ATTACKS",
+    "MODEL_METADATA_PATH",
+    "MODEL_REF_ALIASES",
+    "PRICING_PRESETS_PATH",
+    "RUN_CATEGORIES",
+    "RUN_CATEGORIES_PATH",
+}
+
+
+def __getattr__(name: str) -> Any:
+    if name in _MUTABLE_CONFIG_EXPORTS:
+        from . import config
+
+        return getattr(config, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = [
+    "AGGREGATE_METRIC_FIELDS",
+    "ATTACK_FIELDS",
+    "BATCH_FIELDS",
+    "BATCH_TIME_FIELDS",
+    "COMMERCIAL_TOKEN_PROVIDERS",
+    "CONFIG_REPOSITORY_URL",
+    "EXPECTED_ANSWERS",
+    "EXPECTED_ATTACKS",
+    "INVESTIGATION_FIELDS",
+    "MODEL_FIELDS",
+    "MODEL_METADATA_PATH",
+    "MODEL_REF_ALIASES",
+    "PREFIX_COLUMNS",
+    "PRICING_PRESETS_PATH",
+    "PROJECT_ROOT",
+    "PROMPT_VARIANT_FIELDS",
+    "PROMPT_VARIANT_ROOT",
+    "REASONING_MODE_FIELDS",
+    "REASONING_MODE_ORDER",
+    "RUN_CATEGORIES",
+    "RUN_CATEGORIES_PATH",
+    "RUN_ROOT",
+    "SINGLE_MODE_FIELDS",
+    "STATUS_SUMMARY_FIELDS",
+    "THINKING_BLOCK_PATTERN",
+    "THINKING_COMPARISON_FIELDS",
+    "TIME_FIELDS",
+    "TOKEN_FIELDS",
+    "UNLABELED_RUN_CATEGORY",
+    "VARIANT_MODE_FIELDS",
+    "aggregate_metrics",
+    "aggregate_rows",
+    "artifact_batch_record",
+    "artifact_run_directories",
+    "artifact_task_record",
+    "attack_average_rows",
+    "available_prompt_variants",
+    "average",
+    "batch_row",
+    "build_matrix_rows",
+    "build_parser",
+    "canonical_model_identity",
+    "canonical_model_ref",
+    "categories_for_run",
+    "clean_output_dir",
+    "collect_records",
+    "commercial_token_provider",
+    "configure_paths",
+    "csv_value",
+    "default_output_dir",
+    "derived_token_counts_from_steps",
+    "empty_counts",
+    "empty_token_count_row",
+    "empty_token_summary",
+    "expand_category_run",
+    "expected_scope",
+    "export_reasoning_text_share",
+    "final_answer_for_run",
+    "final_answer_from_export",
+    "infer_opencode_thinking",
+    "infer_opencode_variant",
+    "investigation_row",
+    "iter_export_parts",
+    "main",
+    "matrix_group_key",
+    "matrix_group_sort_key",
+    "model_output_parts",
+    "model_rows",
+    "normalize_param_count",
+    "normalize_price",
+    "number",
+    "numeric",
+    "pct",
+    "portable_relative_path",
+    "predicted_attack_label",
+    "prompt_sort_key",
+    "prompt_variant_sort_key",
+    "read_json",
+    "read_model_metadata",
+    "read_pricing_presets",
+    "read_run_categories",
+    "rebuild_outputs",
+    "render_dashboard",
+    "render_variant_html",
+    "resolve_path",
+    "run_id_from_dir",
+    "run_id_value",
+    "run_sort_key",
+    "score_answer",
+    "status_summary",
+    "thinking_mode_tables",
+    "token_counts_from_export",
+    "token_counts_from_payload",
+    "token_int",
+    "update_token_summary",
+    "usable_provider_cost",
+    "variant_mode_average_rows",
+    "write_csv",
+    "write_prompt_variant_summaries",
+]
