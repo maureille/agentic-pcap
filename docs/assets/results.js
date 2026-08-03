@@ -350,6 +350,63 @@ document.querySelector("#resource-controls").addEventListener("click", (event) =
 const dialog = document.querySelector("#figure-dialog");
 const dialogImage = document.querySelector("#figure-dialog-image");
 const dialogTitle = document.querySelector("#figure-dialog-title");
+const figureViewport = document.querySelector("#figure-viewport");
+const figureOriginal = document.querySelector("#figure-original");
+const zoomOutButton = document.querySelector("#figure-zoom-out");
+const zoomInButton = document.querySelector("#figure-zoom-in");
+const zoomResetButton = document.querySelector("#figure-zoom-reset");
+const zoomLevel = document.querySelector("#figure-zoom-level");
+
+const minFigureZoom = 1;
+const maxFigureZoom = 4;
+const figureZoomStep = 0.5;
+let figureZoom = minFigureZoom;
+let figureDrag = null;
+
+function updateFigureZoomState() {
+  zoomLevel.textContent = `${Math.round(figureZoom * 100)}%`;
+  zoomOutButton.disabled = figureZoom <= minFigureZoom;
+  zoomInButton.disabled = figureZoom >= maxFigureZoom;
+  figureViewport.classList.toggle("is-zoomed", figureZoom > minFigureZoom);
+}
+
+function resetFigureZoom() {
+  figureZoom = minFigureZoom;
+  figureDrag = null;
+  dialogImage.style.width = "100%";
+  figureViewport.scrollLeft = 0;
+  figureViewport.scrollTop = 0;
+  figureViewport.classList.remove("is-dragging");
+  updateFigureZoomState();
+}
+
+function setFigureZoom(nextZoom) {
+  const boundedZoom = Math.min(
+    maxFigureZoom,
+    Math.max(minFigureZoom, nextZoom),
+  );
+  if (boundedZoom === figureZoom) return;
+
+  const horizontalPosition =
+    (figureViewport.scrollLeft + figureViewport.clientWidth / 2) /
+    Math.max(figureViewport.scrollWidth, 1);
+  const verticalPosition =
+    (figureViewport.scrollTop + figureViewport.clientHeight / 2) /
+    Math.max(figureViewport.scrollHeight, 1);
+
+  figureZoom = boundedZoom;
+  dialogImage.style.width = `${figureZoom * 100}%`;
+  updateFigureZoomState();
+
+  requestAnimationFrame(() => {
+    figureViewport.scrollLeft =
+      horizontalPosition * figureViewport.scrollWidth -
+      figureViewport.clientWidth / 2;
+    figureViewport.scrollTop =
+      verticalPosition * figureViewport.scrollHeight -
+      figureViewport.clientHeight / 2;
+  });
+}
 
 for (const button of document.querySelectorAll("[data-figure]")) {
   button.addEventListener("click", () => {
@@ -360,9 +417,98 @@ for (const button of document.querySelectorAll("[data-figure]")) {
     dialogImage.src = button.dataset.figure;
     dialogImage.alt = button.querySelector("img").alt;
     dialogTitle.textContent = button.dataset.title;
+    figureOriginal.href = button.dataset.figure;
+    resetFigureZoom();
     dialog.showModal();
+    requestAnimationFrame(() => figureViewport.focus({ preventScroll: true }));
   });
 }
+
+zoomOutButton.addEventListener("click", () => {
+  setFigureZoom(figureZoom - figureZoomStep);
+});
+
+zoomInButton.addEventListener("click", () => {
+  setFigureZoom(figureZoom + figureZoomStep);
+});
+
+zoomResetButton.addEventListener("click", resetFigureZoom);
+
+figureViewport.addEventListener(
+  "wheel",
+  (event) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    setFigureZoom(figureZoom + (event.deltaY < 0 ? 0.25 : -0.25));
+  },
+  { passive: false },
+);
+
+figureViewport.addEventListener("dblclick", () => {
+  if (figureZoom > minFigureZoom) {
+    resetFigureZoom();
+    return;
+  }
+  setFigureZoom(2);
+});
+
+figureViewport.addEventListener("keydown", (event) => {
+  if (["+", "="].includes(event.key)) {
+    event.preventDefault();
+    setFigureZoom(figureZoom + figureZoomStep);
+  } else if (["-", "_"].includes(event.key)) {
+    event.preventDefault();
+    setFigureZoom(figureZoom - figureZoomStep);
+  } else if (event.key === "0") {
+    event.preventDefault();
+    resetFigureZoom();
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    figureViewport.scrollBy({ left: -80 });
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    figureViewport.scrollBy({ left: 80 });
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    figureViewport.scrollBy({ top: -80 });
+  } else if (event.key === "ArrowDown") {
+    event.preventDefault();
+    figureViewport.scrollBy({ top: 80 });
+  }
+});
+
+figureViewport.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "touch" || event.button !== 0 || figureZoom <= 1) {
+    return;
+  }
+  figureDrag = {
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    scrollLeft: figureViewport.scrollLeft,
+    scrollTop: figureViewport.scrollTop,
+  };
+  figureViewport.setPointerCapture(event.pointerId);
+  figureViewport.classList.add("is-dragging");
+  event.preventDefault();
+});
+
+figureViewport.addEventListener("pointermove", (event) => {
+  if (!figureDrag || event.pointerId !== figureDrag.pointerId) return;
+  figureViewport.scrollLeft =
+    figureDrag.scrollLeft - (event.clientX - figureDrag.x);
+  figureViewport.scrollTop =
+    figureDrag.scrollTop - (event.clientY - figureDrag.y);
+});
+
+function stopFigureDrag(event) {
+  if (!figureDrag || event.pointerId !== figureDrag.pointerId) return;
+  figureViewport.classList.remove("is-dragging");
+  figureDrag = null;
+}
+
+figureViewport.addEventListener("pointerup", stopFigureDrag);
+figureViewport.addEventListener("pointercancel", stopFigureDrag);
 
 dialog.querySelector(".dialog-close").addEventListener("click", () => {
   dialog.close();
@@ -371,6 +517,10 @@ dialog.querySelector(".dialog-close").addEventListener("click", () => {
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
+
+dialog.addEventListener("close", resetFigureZoom);
+
+updateFigureZoomState();
 
 renderDetection();
 renderResources();

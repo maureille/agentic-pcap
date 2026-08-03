@@ -423,6 +423,10 @@ h3 {
   gap: 56px;
 }
 
+.section-grid > * {
+  min-width: 0;
+}
+
 .section-grid > h2 {
   font-size: 1.65rem;
 }
@@ -538,6 +542,9 @@ h3 {
 
 .citation-panel {
   display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   gap: 16px;
   padding: 22px;
   border: 1px solid var(--line);
@@ -581,6 +588,10 @@ h3 {
 }
 
 .citation-bibtex {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
@@ -594,6 +605,9 @@ h3 {
 }
 
 .citation-bibtex pre {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 14px 0 0;
   overflow-x: auto;
   padding: 14px;
@@ -601,6 +615,13 @@ h3 {
   background: var(--paper);
   font-size: 0.8rem;
   line-height: 1.5;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.citation-bibtex code {
+  display: block;
+  min-width: max-content;
 }
 
 .license-item {
@@ -860,9 +881,13 @@ select {
 
 .table-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 6px;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -930,6 +955,10 @@ tbody tr:last-child td {
 }
 
 .paper-figure {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   margin: 0;
   padding: 18px;
   border: 1px solid var(--line);
@@ -953,6 +982,8 @@ tbody tr:last-child td {
 .figure-button img {
   display: block;
   width: 100%;
+  max-width: 100%;
+  height: auto;
   max-height: 660px;
   object-fit: contain;
   background: #fff;
@@ -991,7 +1022,13 @@ figcaption strong {
   margin-top: 30px;
 }
 
+.cost-grid > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
 .plain-panel {
+  min-width: 0;
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1005,12 +1042,19 @@ figcaption strong {
 
 dialog {
   width: min(1200px, calc(100% - 36px));
+  height: min(900px, calc(100dvh - 36px));
   max-height: calc(100vh - 36px);
+  overflow: hidden;
   border: 0;
   border-radius: 8px;
   padding: 18px;
   background: #fff;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+}
+
+#figure-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 dialog::backdrop {
@@ -1019,6 +1063,8 @@ dialog::backdrop {
 
 .dialog-header {
   display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
@@ -1030,19 +1076,79 @@ dialog::backdrop {
   font-size: 1.15rem;
 }
 
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.dialog-actions output {
+  min-width: 48px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.dialog-control,
 .dialog-close {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--line);
   border-radius: 5px;
-  padding: 6px 10px;
+  padding: 6px 11px;
   background: #fff;
+  color: var(--ink);
   cursor: pointer;
+  font-size: 0.86rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.dialog-control:hover,
+.dialog-close:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.dialog-control:disabled {
+  border-color: var(--line);
+  color: #9ba2a5;
+  cursor: default;
+}
+
+.figure-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #f7f7f4;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.figure-viewport.is-zoomed {
+  cursor: grab;
+}
+
+.figure-viewport.is-dragging {
+  cursor: grabbing;
 }
 
 #figure-dialog img {
   display: block;
   width: 100%;
-  max-height: calc(100vh - 130px);
-  object-fit: contain;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+  background: #fff;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 @media (max-width: 900px) {
@@ -1104,6 +1210,86 @@ dialog::backdrop {
 
   .paper-figure.wide {
     grid-column: auto;
+  }
+
+  .citation-panel {
+    padding: 18px;
+  }
+
+  .citation-bibtex pre {
+    padding: 12px;
+    font-size: 0.76rem;
+  }
+
+  .cost-grid .plain-panel {
+    padding: 18px;
+  }
+
+  .cost-table-wrap table {
+    table-layout: fixed;
+    font-size: 0.82rem;
+  }
+
+  .cost-table-wrap th,
+  .cost-table-wrap td {
+    padding: 9px 7px;
+  }
+
+  .cost-table-wrap th:first-child,
+  .cost-table-wrap td:first-child {
+    width: 56%;
+    white-space: normal;
+  }
+
+  .cost-table-wrap th:nth-child(2),
+  .cost-table-wrap td:nth-child(2) {
+    width: 20%;
+  }
+
+  .cost-table-wrap th:nth-child(3),
+  .cost-table-wrap td:nth-child(3) {
+    width: 24%;
+  }
+
+  .cost-table-wrap th:not(:first-child) {
+    white-space: normal;
+  }
+
+  dialog {
+    width: calc(100% - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 12px;
+  }
+
+  .dialog-header {
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .dialog-header strong {
+    width: 100%;
+    font-size: 1rem;
+  }
+
+  .dialog-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+
+  .dialog-actions output {
+    min-width: 42px;
+  }
+
+  .dialog-control,
+  .dialog-close {
+    min-height: 40px;
+    padding: 7px 8px;
+  }
+
+  .dialog-original {
+    margin-left: auto;
   }
 
   .license-item {

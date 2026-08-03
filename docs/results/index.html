@@ -302,7 +302,7 @@
             Estimates use recorded token counters and published list prices as
             of July 12, 2026. Local configurations have no provider API estimate.
           </p>
-          <div class="table-wrap">
+          <div class="table-wrap cost-table-wrap">
             <table>
               <thead>
                 <tr>
@@ -380,9 +380,18 @@
   <dialog id="figure-dialog" aria-labelledby="figure-dialog-title">
     <div class="dialog-header">
       <strong id="figure-dialog-title"></strong>
-      <button class="dialog-close" type="button">Close</button>
+      <div class="dialog-actions" aria-label="Figure controls">
+        <button class="dialog-control" id="figure-zoom-out" type="button" aria-label="Zoom out">−</button>
+        <output id="figure-zoom-level" for="figure-zoom-out figure-zoom-in" aria-live="polite">100%</output>
+        <button class="dialog-control" id="figure-zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button class="dialog-control" id="figure-zoom-reset" type="button">Reset</button>
+        <a class="dialog-control dialog-original" id="figure-original" href="" target="_blank" rel="noopener noreferrer">Original ↗</a>
+        <button class="dialog-close" type="button">Close</button>
+      </div>
     </div>
-    <img id="figure-dialog-image" alt="">
+    <div class="figure-viewport" id="figure-viewport" tabindex="0" aria-label="Zoomable figure. Use the controls to zoom, then drag or scroll to pan.">
+      <img id="figure-dialog-image" alt="">
+    </div>
   </dialog>
 
   <footer class="site-footer">
