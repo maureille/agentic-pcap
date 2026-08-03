@@ -38,7 +38,7 @@ flowchart TB
 | Resource | Contents |
 |---|---|
 | [Hugging Face dataset and artifact page](https://huggingface.co/datasets/maureille/agentic-pcap) | Canonical release with the 44 PCAPs, all 4,752 investigation trajectories, prompt variants, model configurations, aggregate results, licensing information, and citation metadata |
-| [Interactive results portal](https://maureille.github.io/agentic-pcap/) | Result tables, seven study figures, model comparisons, and the complete session dashboard |
+| [Interactive results portal](https://agentic-pcap.aureille.org/) | Result tables, seven study figures, model comparisons, and the complete session dashboard |
 
 This repository contains the MIT-licensed implementation and reproduction
 workflow. The accompanying manuscript by Matthieu Aureille and Jan Fesl has
